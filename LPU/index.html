@@ -148,30 +148,8 @@
     <input id="lpuUser" type="text" placeholder="Username" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
     <input id="lpuPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') cekLoginLPU()" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:16px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
     <button onclick="cekLoginLPU()" style="width:100%;background:#1d4ed8;color:#ffffff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Masuk ke Aplikasi LPU &rarr;</button>
-  const AKUN_LPU = [
-    { user: "erry", pass: "lpu2027" },
-    { user: "lpu", pass: "123456" }
-  ];
-
-  if (sessionStorage.getItem("login_lpu_sah") === "true") {
-    document.getElementById("lpuLoginOverlay").style.display = "none";
-  }
-
-  function cekLoginLPU() {
-    const u = document.getElementById("lpuUser").value.trim().toLowerCase();
-    const p = document.getElementById("lpuPass").value;
-    const cocok = AKUN_LPU.some(a => a.user.toLowerCase() === u && a.pass === p);
-    if (cocok) {
-      sessionStorage.setItem("login_lpu_sah", "true");
-      document.getElementById("lpuLoginOverlay").style.display = "none";
-    } else {
-      document.getElementById("lpuLoginErr").style.display = "block";
-    }
-  }
-</script>
   </div>
 </div>
-
 <div class="topbar">
   <div>
     <h1>PT LINDU PUTRA UTAMA — Kontrol Invoice &amp; Outstanding</h1>
@@ -1171,7 +1149,7 @@
     } else {
       document.getElementById("lpuLoginErr").style.display = "block";
     }
-  }
+   }
 </script>
 </body>
 </html>
