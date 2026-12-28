@@ -60,6 +60,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-sh
 </style>
 </head>
 <body>
+<!-- LAYAR LOGIN SBR -->
+<div id="sbrLoginOverlay" style="position:fixed;inset:0;background:rgba(15,23,42,0.96);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Arial,sans-serif;padding:16px;">
+  <div style="background:#ffffff;width:100%;max-width:360px;border-radius:14px;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,0.4);text-align:center;">
+    <div style="display:inline-block;background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:10px;">AKSES TERBATAS — SBR</div>
+    <h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">Login Aplikasi SBR</h2>
+    <p style="margin:0 0 18px;color:#64748b;font-size:13px;">PT Sinar Budi Rahayu</p>
+    <div id="sbrLoginErr" style="display:none;background:#fee2e2;color:#b91c1c;font-size:12px;padding:8px;border-radius:8px;margin-bottom:12px;">Username atau Password salah!</div>
+    <input id="sbrUser" type="text" placeholder="Username" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+    <input id="sbrPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') cekLoginSBR()" style="width:100%;box-sizing:border-box;padding:11px 12px;margin-bottom:16px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" />
+    <button onclick="cekLoginSBR()" style="width:100%;background:#047857;color:#ffffff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Masuk ke Aplikasi SBR &rarr;</button>
+  </div>
+</div>
 
 <header>
   <div>
@@ -884,6 +896,28 @@ async function exportCSV(){
 
 loadKop();
 loadData();
+</script>
+<script>
+  const AKUN_SBR = [
+    { user: "erry", pass: "sbr2027" },
+    { user: "sbr", pass: "123456" }
+  ];
+
+  if (sessionStorage.getItem("login_sbr_sah") === "true") {
+    document.getElementById("sbrLoginOverlay").style.display = "none";
+  }
+
+  function cekLoginSBR() {
+    const u = document.getElementById("sbrUser").value.trim().toLowerCase();
+    const p = document.getElementById("sbrPass").value;
+    const cocok = AKUN_SBR.some(a => a.user.toLowerCase() === u && a.pass === p);
+    if (cocok) {
+      sessionStorage.setItem("login_sbr_sah", "true");
+      document.getElementById("sbrLoginOverlay").style.display = "none";
+    } else {
+      document.getElementById("sbrLoginErr").style.display = "block";
+    }
+  }
 </script>
 
 </body>
