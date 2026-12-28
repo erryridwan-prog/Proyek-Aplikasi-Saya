@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Grup — PT Sinar Budi Rahayu &amp; PT Lindu Putra Utama</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+
+    /* Layar Login */
+    .login-box {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 34px 28px;
+      width: 100%; max-width: 390px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    .login-box h2 { font-size: 1.45rem; margin-bottom: 6px; text-align: center; color: #ffffff; }
+    .login-box p { font-size: 0.9rem; color: #94a3b8; text-align: center; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    .form-group input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0f172a; color: #ffffff; font-size: 0.95rem;
+    }
+    .form-group input:focus { outline: none; border-color: #38bdf8; }
+    .err-msg {
+      background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem;
+      margin-bottom: 16px; display: none; text-align: center;
+    }
+
+    /* Layar Portal Utama */
+    #portalView { display: none; width: 100%; flex-direction: column; align-items: center; }
+    .topbar-logout {
+      width: 100%; max-width: 740px; display: flex; justify-content: flex-end; margin-bottom: 16px;
+    }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.15); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35); padding: 7px 14px;
+      border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-logout:hover { background: rgba(239, 68, 68, 0.3); color: #ffffff; }
+
+    .header { text-align: center; margin-bottom: 36px; }
+    .badge {
+      display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 14px;
+    }
+    .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 8px; color: #ffffff; }
+    .header p { color: #94a3b8; font-size: 1rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px; width: 100%; max-width: 740px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 18px; padding: 30px 26px; display: flex; flex-direction: column;
+      justify-content: space-between; transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card.sbr:hover { border-color: #10b981; }
+    .card.lpu:hover { border-color: #3b82f6; }
+    .logo-wrap {
+      height: 68px; width: fit-content; min-width: 68px; padding: 8px 14px;
+      background: #ffffff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .logo-wrap img { max-height: 50px; max-width: 170px; object-fit: contain; display: block; }
+    .logo-fallback { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; }
+    .sbr .logo-fallback { color: #059669; }
+    .lpu .logo-fallback { color: #2563eb; }
+    .card h2 { font-size: 1.3rem; margin-bottom: 8px; color: #ffffff; }
+    .card p { color: #94a3b8; font-size: 0.93rem; line-height: 1.5; margin-bottom: 24px; }
+    .btn {
+      display: block; width: 100%; text-align: center; padding: 14px 18px; border-radius: 12px;
+      font-weight: 600; font-size: 1rem; text-decoration: none; color: #ffffff; border: none; cursor: pointer;
+    }
+    .btn-login { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .sbr .btn { background: linear-gradient(135deg, #059669, #10b981); }
+    .lpu .btn { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .btn:hover { opacity: 0.92; }
+    .footer { margin-top: 36px; font-size: 0.85rem; color: #94a3b8; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- TAMPILAN 1: FORM LOGIN -->
+  <div class="login-box" id="loginView">
+    <div style="text-align:center;margin-bottom:14px;">
+      <span class="badge" style="margin-bottom:0;">AKSES TERBATAS</span>
+    </div>
+    <h2>Login Portal Lindu Grup</h2>
+       <div class="err-msg" id="errMsg">Username atau Password salah!</div>
+    <form onsubmit="prosesLogin(event)">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="inpUser" placeholder="Masukkan username" required autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="inpPass" placeholder="Masukkan password" required />
+      </div>
+      <button type="submit" class="btn btn-login">Masuk ke Portal &rarr;</button>
+    </form>
+  </div>
+
+  <!-- TAMPILAN 2: MENU UTAMA PORTAL -->
+  <div id="portalView">
+    <div class="topbar-logout">
+      <button type="button" class="btn-logout" onclick="prosesLogout()">🔒 Kunci / Keluar</button>
+    </div>
+
+    <div class="header">
+      <div class="badge">PORTAL MANAJEMEN GRUP</div>
+      <h1>Sistem Keuangan &amp; Kontrol Proyek</h1>
+      <p>Pilih perusahaan untuk membuka aplikasi</p>
+    </div>
+
+    <div class="grid">
+      <div class="card sbr">
+        <div>
+          <div class="logo-wrap">
+            <img src="./logo_sbr.png" alt="Logo SBR" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="logo-fallback" style="display:none;">SBR</span>
+          </div>
+          <h2>PT Sinar Budi Rahayu</h2>
+          <p>Pembukuan, Jurnal Keuangan Utama, Kas/Bank BSI, dan Kontrol Anggaran Proyek.</p>
+        </div>
+        <a href="#" onclick="window.open('http://' + (window.location.hostname || 'localhost') + ':8002', '_blank'); return false;" class="btn">Buka Aplikasi SBR &rarr;</a>
+      </div>
+
+      <div class="card lpu">
+        <div>
+          <div class="logo-wrap">
+            <img src="./logo_lpu.png" alt="Logo LPU" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="logo-fallback" style="display:none;">LPU</span>
+          </div>
+          <h2>PT Lindu Putra Utama</h2>
+          <p>Kontrol Invoice, Hutang/Piutang, dan Administrasi Pengadaan Proyek.</p>
+        </div>
+        <a href="#" onclick="window.open('http://' + (window.location.hostname || 'localhost') + ':8001', '_blank'); return false;" class="btn">Buka Aplikasi Lindu &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    &copy; 2027 <strong>Erry Ridwan</strong>
+  </div>
+
+  <script>
+    // PENGATURAN AKUN LOGIN (Bisa ditambah atau diubah di sini)
+    const AKUN_SAH = [
+      { user: "erry", pass: "sbrlpu2027" },
+      { user: "admin", pass: "123456" }
+    ];
+
+    function cekSesi() {
+      if (sessionStorage.getItem("PORTAL_AUTH") === "OK") {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("portalView").style.display = "flex";
+      } else {
+        document.getElementById("loginView").style.display = "block";
+        document.getElementById("portalView").style.display = "none";
+      }
+    }
+
+    function prosesLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("inpUser").value.trim().toLowerCase();
+      const p = document.getElementById("inpPass").value;
+      const cocok = AKUN_SAH.some(a => a.user.toLowerCase() === u && a.pass === p);
+      if (cocok) {
+        sessionStorage.setItem("PORTAL_AUTH", "OK");
+        document.getElementById("errMsg").style.display = "none";
+        cekSesi();
+      } else {
+        document.getElementById("errMsg").style.display = "block";
+      }
+    }
+
+    function prosesLogout() {
+      sessionStorage.removeItem("PORTAL_AUTH");
+      document.getElementById("inpPass").value = "";
+      cekSesi();
+    }
+
+    cekSesi();
+  </script>
+
+</body>
+</html>

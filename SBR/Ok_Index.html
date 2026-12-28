@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pembukuan By Erry - PT Sinar Budi Rahayu</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0}
+body{background:#f1f5f9;color:#1e293b;font-size:13px}
+header{background:#0f172a;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.top-btns{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:none;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;transition:.15s}
+.btn-blue{background:#2563eb;color:#fff}.btn-blue:hover{background:#1d4ed8}
+.btn-green{background:#059669;color:#fff}.btn-green:hover{background:#047857}
+.btn-amber{background:#d97706;color:#fff}.btn-amber:hover{background:#b45309}
+.btn-red{background:#dc2626;color:#fff}.btn-red:hover{background:#b91c1c}
+.btn-slate{background:#475569;color:#fff}.btn-slate:hover{background:#334155}
+nav{background:#fff;border-bottom:1px solid #cbd5e1;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;color:#475569;border-radius:0;padding:12px 16px;border-bottom:3px solid transparent;font-size:13px;white-space:nowrap}
+nav button.active{color:#1d4ed8;border-bottom-color:#1d4ed8;background:#eff6ff}
+.container{max-width:1400px;margin:16px auto;padding:0 16px}
+.tab{display:none}.tab.active{display:block}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h3{font-size:12px;color:#64748b;text-transform:uppercase;margin-bottom:6px}
+.card .val{font-size:20px;font-weight:700;color:#0f172a}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+th,td{border:1px solid #e2e8f0;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font-weight:700;color:#334155;position:sticky;top:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+label{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:3px}
+input,select,textarea{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.tax-btns{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.tax-btns button{padding:3px 7px;font-size:10px;background:#e2e8f0;color:#1e293b}
+.tax-btns button:hover{background:#cbd5e1}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.b-lunas{background:#dcfce7;color:#166534}.b-sisa{background:#fef3c7;color:#92400e}
+.alert{padding:10px 14px;border-radius:6px;margin-bottom:12px;font-weight:600;display:none}
+.alert-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.edit-banner{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:6px;margin-bottom:10px;display:none;justify-content:space-between;align-items:center}
+.table-wrap{max-height:520px;overflow:auto;border:1px solid #cbd5e1;border-radius:6px}
+.print-paper{background:#fff;width:210mm;min-height:140mm;margin:16px auto;padding:14mm;border:1px solid #cbd5e1;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.kop-box{display:flex;align-items:center;gap:14px;border-bottom:3px double #0f172a;padding-bottom:10px;margin-bottom:14px}
+.kop-box img{max-height:64px;max-width:140px;object-fit:contain}
+.kop-text h2{font-size:17px;color:#0f172a;letter-spacing:.5px}
+.kop-text p{font-size:11px;color:#475569;line-height:1.4}
+.ttd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px;text-align:center;font-size:12px}
+.ttd-space{height:64px}
+@media print{
+  body{background:#fff}
+  header,nav,.no-print{display:none!important}
+  .container{margin:0;padding:0;max-width:100%}
+  .print-paper{box-shadow:none;border:none;margin:0;width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+      <div>
+    <h1>PT SINAR BUDI RAHAYU — Sistem Pembukuan &amp; Jurnal</h1>
+    <div style="font-size:11px;color:#94a3b8;margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="statusInfo">Terhubung ke Server Lokal • 0 transaksi</span>
+      <span style="color:#475569">|</span>
+      <span style="color:#38bdf8;font-weight:600">By Erry - 2027</span>
+    </div>
+  </div>
+  </div>
+  <div class="top-btns">
+    <button type="button" class="btn-blue" onclick="loadData()">🔄 Refresh Data</button>
+    <label class="btn-amber" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;padding:7px 12px;border-radius:6px;color:#fff">
+      📂 Import Excel (CSV)
+      <input type="file" id="csvFile" accept=".csv,.txt" style="display:none" onchange="importCSV(this)">
+    </label>
+    <button type="button" class="btn-green" onclick="exportCSV()">📥 Export Excel (CSV)</button>
+  </div>
+</header>
+
+<nav>
+  <button type="button" id="nav-dash" class="active" onclick="showTab('dash',this)">📊 Dashboard &amp; Rekap</button>
+  <button type="button" id="nav-jurnal" onclick="showTab('jurnal',this)">📒 Input &amp; Buku Jurnal</button>
+  <button type="button" id="nav-po" onclick="showTab('po',this)">📑 Kontrol PO &amp; Filter</button>
+  <button type="button" id="nav-cetak" onclick="showTab('cetak',this)">🖨️ Cetak Form &amp; Kop</button>
+</nav>
+
+<div class="container">
+  <div id="alertBox" class="alert"></div>
+
+  <!-- TAB 1: DASHBOARD -->
+  <div id="tab-dash" class="tab active">
+    <div class="grid-4" id="kpiCards"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Rekap Proyek vs Non-Proyek</h3>
+        <div id="tblSegmen"></div>
+      </div>
+      <div class="card">
+        <h3>Rekap Per Nama Proyek</h3>
+        <div style="max-height:300px;overflow:auto" id="tblProyek"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Rekap Per Pihak Terkait (Client / Vendor / PIC)</h3>
+      <div style="max-height:340px;overflow:auto" id="tblPihak"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: JURNAL -->
+  <div id="tab-jurnal" class="tab">
+    <div class="card" style="margin-bottom:16px">
+      <div class="edit-banner" id="editBanner">
+        <span id="editLabel">Mode Edit Transaksi</span>
+        <button type="button" class="btn-slate" onclick="batalEdit()">✖ Batal Edit</button>
+      </div>
+      <h3 id="formTitle" style="margin-bottom:10px;color:#0f172a">Tambah Transaksi Baru</h3>
+      <div class="form-grid">
+        <div><label>Tgl Realisasi (Cair/Bayar)</label><input type="date" id="f_tgl_real"></div>
+        <div><label>Akun Bank / Kas</label>
+          <select id="f_bank"><option>Bank BSI</option><option>Bank Mandiri</option><option>Bank BCA</option><option>Kas Tunai</option></select>
+        </div>
+        <div><label>Segmen Usaha</label>
+          <select id="f_segmen"><option>PROYEK</option><option>NON PROYEK</option></select>
+        </div>
+        <div><label>Nama Proyek / Pusat Biaya</label><input id="f_proyek" list="dl_proyek" placeholder="Contoh: TOPO, TENSION, ADMIN"></div>
+        <div><label>Pos / Kategori</label><input id="f_pos" list="dl_pos" placeholder="Customer / Vendor / Operasional"></div>
+        <div><label>Pihak Terkait</label><input id="f_pihak" list="dl_pihak" placeholder="Nama Client / Vendor / PIC"></div>
+        <div><label>No. Pengajuan</label><input id="f_no_peng" placeholder="LOG-001 / Cash In"></div>
+        <div><label>Tgl Pengajuan</label><input type="date" id="f_tgl_peng"></div>
+        <div><label>No. PO / Kontrak</label><input id="f_no_po" placeholder="Nomor PO"></div>
+        <div><label>Tgl PO</label><input type="date" id="f_tgl_po"></div>
+        <div><label>No. Invoice / Kuitansi</label><input id="f_no_inv" placeholder="Nomor Invoice"></div>
+        <div><label>Tgl Invoice</label><input type="date" id="f_tgl_inv"></div>
+        <div><label>DPP (Nilai Pokok Rp)</label><input id="f_dpp" oninput="fmtRibuan(this);hitungNet()" placeholder="0"></div>
+        <div>
+          <label>PPN (Rp)</label><input id="f_ppn" oninput="fmtRibuan(this);hitungNet()" placeholder="0">
+          <div class="tax-btns">
+            <button type="button" onclick="setPajak('ppn',0.11)">11%</button>
+            <button type="button" onclick="setPajak('ppn',0.011)">1,1%</button>
+            <button type="button" onclick="setPajak('ppn',0)">0%</button>
+          </div>
+        </div>
+        <div>
+          <label>PPh (Rp)</label><input id="f_pph" oninput="fmtRibuan(this);hitungNet()" placeholder="0">
+          <div class="tax-btns">
+            <button type="button" onclick="setPajak('pph',0.02)">2%</button>
+            <button type="button" onclick="setPajak('pph',0.04)">4%</button>
+            <button type="button" onclick="setPajak('pph',0)">0%</button>
+          </div>
+        </div>
+        <div><label>Net Tagihan (Auto Rp)</label><input id="f_net" readonly style="background:#f1f5f9;font-weight:700"></div>
+        <div><label>Debet Masuk Bank (Rp)</label><input id="f_debet" oninput="fmtRibuan(this)" placeholder="0"></div>
+        <div><label>Kredit Keluar Bank (Rp)</label><input id="f_kredit" oninput="fmtRibuan(this)" placeholder="0"></div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label>Uraian / Keterangan Transaksi</label>
+        <input id="f_uraian" placeholder="Deskripsi detail pekerjaan, barang, atau keperluan transaksi">
+      </div>
+      <button type="button" class="btn-green" id="btnSimpan" onclick="simpanTx()">💾 Simpan Transaksi</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
+        <h3>Buku Jurnal Utama (<span id="jmlBaris">0</span> Transaksi)</h3>
+        <input id="cariJurnal" oninput="renderJurnal()" placeholder="🔍 Cari uraian, pihak, PO, invoice, proyek..." style="max-width:340px">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>Tgl Real</th><th>Bank</th><th>Proyek</th><th>Pihak Terkait</th>
+              <th>No. Peng / PO / Inv</th><th>Tgl Dok (Peng/PO/Inv)</th><th>Uraian</th>
+              <th class="num">DPP</th><th class="num">PPN</th><th class="num">PPh</th>
+              <th class="num">Net Tagihan</th><th class="num">Debet</th><th class="num">Kredit</th>
+              <th class="num">Sisa Real</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyJurnal"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: KONTROL PO & FILTER -->
+  <div id="tab-po" class="tab">
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:8px">Panel Filter Dinamis 1 Kotak</h3>
+      <div class="form-grid">
+        <div>
+          <label>Filter Berdasarkan</label>
+          <select id="fltMode" onchange="isiOpsiFilter()">
+            <option value="ALL">SEMUA DATA</option>
+            <option value="PO">Nomor PO</option>
+            <option value="PROYEK">Nama Proyek</option>
+            <option value="PIHAK">Pihak Terkait</option>
+            <option value="BANK">Akun Bank</option>
+            <option value="SISA">Belum Lunas (Ada Sisa)</option>
+          </select>
+        </div>
+        <div>
+          <label>Pilih Nilai Filter</label>
+          <select id="fltVal" onchange="renderFilter()">
+            <option value="">-- Semua --</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-4" id="fltSummary"></div>
+      <div class="table-wrap" style="max-height:420px">
+        <table>
+          <thead>
+            <tr><th>Tgl Real</th><th>Proyek</th><th>Pihak</th><th>No. PO</th><th>No. Inv</th><th>Uraian</th><th class="num">Net Tagihan</th><th class="num">Debet</th><th class="num">Kredit</th><th class="num">Sisa Real</th></tr>
+          </thead>
+          <tbody id="tbodyFilter"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CETAK FORM & KOP -->
+  <div id="tab-cetak" class="tab">
+    <div class="card no-print" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="color:#0f172a">⚙️ Pengaturan Kop Perusahaan, Logo &amp; Penandatangan</h3>
+        <button type="button" class="btn-slate" onclick="toggleKop()">Tampilkan / Sembunyikan Pengaturan</button>
+      </div>
+      <div id="panelKop">
+        <div class="form-grid">
+          <div>
+            <label>Upload Logo Perusahaan (PNG/JPG)</label>
+            <input type="file" accept="image/*" onchange="uploadLogo(this)">
+            <button type="button" class="btn-red" style="margin-top:4px;padding:3px 8px;font-size:11px" onclick="hapusLogo()">Hapus Logo</button>
+          </div>
+          <div><label>Nama Perusahaan</label><input id="k_nama"></div>
+          <div><label>Alamat &amp; Kontak Kantor</label><input id="k_alamat"></div>
+          <div><label>NPWP Perusahaan</label><input id="k_npwp"></div>
+          <div><label>Rekening Bank Resmi (Invoice)</label><input id="k_rek"></div>
+          <div><label>Nama Direktur (Penanda Tangan)</label><input id="k_dir"></div>
+          <div><label>Jabatan Penanda Tangan</label><input id="k_jab"></div>
+          <div><label>Nama PIC Pemohon (Pengajuan)</label><input id="k_pemohon"></div>
+          <div><label>Nama PIC Finance / Pemeriksa</label><input id="k_fin"></div>
+        </div>
+        <button type="button" class="btn-blue" onclick="simpanKop()">💾 Simpan Pengaturan Kop &amp; Penandatangan</button>
+      </div>
+    </div>
+
+    <div class="card no-print" style="margin-bottom:16px">
+      <div class="form-grid">
+        <div>
+          <label>Jenis Dokumen Cetak</label>
+          <select id="c_jenis" onchange="isiDropdownCetak()">
+            <option value="INV">FORM INVOICE PENAGIHAN</option>
+            <option value="KWT">FORM KUITANSI RESMI</option>
+            <option value="PNG">FORM PENGAJUAN DANA</option>
+          </select>
+        </div>
+        <div>
+          <label>Pilih Nomor Dokumen (Otomatis dari Jurnal)</label>
+          <select id="c_nomor" onchange="renderCetak()"></select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button type="button" class="btn-green" style="width:100%" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-paper" id="areaCetak"></div>
+  </div>
+</div>
+
+<datalist id="dl_proyek"></datalist>
+<datalist id="dl_pos"></datalist>
+<datalist id="dl_pihak"></datalist>
+
+<script>
+let DATA = [];
+let EDIT_IDX = -1;
+let KOP = {
+  logo:'',
+  nama:'PT SINAR BUDI RAHAYU',
+  alamat:'PODOMORO PARK BUAHBATU RUKO THE PLAZA C-7 BOJONGSOANG BANDUNG',
+  npwp:'1000.0000.0628.0622',
+  rek:'Bank BSI a.n. PT Sinar Budi Rahayu No Rekening : 5812581211',
+  dir:'Hadi Setio Hermono',
+  jab:'Direktur',
+  pemohon:'Hadi Setio Hermono',
+  fin:'Erry Ridwan'
+};
+
+function showAlert(msg, ok=true){
+  const el = document.getElementById('alertBox');
+  el.textContent = msg;
+  el.className = 'alert ' + (ok ? 'alert-ok' : 'alert-err');
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display='none'; }, 5000);
+}
+
+function parseNum(v){
+  if(typeof v === 'number') return v;
+  if(!v) return 0;
+  let s = String(v).trim().replace(/[^\d,.-]/g,'');
+  if(s.includes('.') && s.includes(',')){
+    s = s.replace(/\./g,'').replace(',','.');
+  } else if(s.includes('.')){
+    const parts = s.split('.');
+    if(parts[parts.length-1].length === 3) s = s.replace(/\./g,'');
+  } else if(s.includes(',')){
+    const parts = s.split(',');
+    if(parts[parts.length-1].length === 3) s = s.replace(/,/g,'');
+    else s = s.replace(',','.');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function rp(n){
+  return Math.round(n || 0).toLocaleString('id-ID');
+}
+
+function rpDec(n){
+  return (n || 0).toLocaleString('id-ID', {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+
+function fmtRibuan(el){
+  const raw = el.value.replace(/[^\d]/g,'');
+  el.value = raw ? parseInt(raw,10).toLocaleString('id-ID') : '';
+}
+
+function setPajak(jenis, rate){
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const val = Math.round(dpp * rate);
+  document.getElementById('f_' + jenis).value = val ? val.toLocaleString('id-ID') : '0';
+  hitungNet();
+}
+
+function hitungNet(){
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const ppn = parseNum(document.getElementById('f_ppn').value);
+  const pph = parseNum(document.getElementById('f_pph').value);
+  const net = dpp + ppn - pph;
+  document.getElementById('f_net').value = net ? rp(net) : '0';
+}
+
+function hitungSisa(t){
+  const net = parseNum(t.net) || (parseNum(t.dpp) + parseNum(t.ppn) - parseNum(t.pph));
+  const bayar = parseNum(t.debet) + parseNum(t.kredit);
+  if(net <= 0) return 0;
+  const sisa = net - bayar;
+  return Math.abs(sisa) < 5 ? 0 : sisa;
+}
+
+function showTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  const target = document.getElementById('tab-' + id);
+  if(target) target.classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id === 'po'){
+    const sel = document.getElementById('fltVal');
+    if(sel.options.length <= 1) isiOpsiFilter();
+    renderFilter();
+  }
+  if(id === 'cetak'){
+    const sel = document.getElementById('c_nomor');
+    if(sel.options.length === 0) isiDropdownCetak();
+    else renderCetak();
+  }
+}
+
+function loadKop(){
+  try{
+    const saved = localStorage.getItem('SBR_KOP_CFG');
+    if(saved) KOP = Object.assign(KOP, JSON.parse(saved));
+  }catch(e){}
+  document.getElementById('k_nama').value = KOP.nama || '';
+  document.getElementById('k_alamat').value = KOP.alamat || '';
+  document.getElementById('k_npwp').value = KOP.npwp || '';
+  document.getElementById('k_rek').value = KOP.rek || '';
+  document.getElementById('k_dir').value = KOP.dir || '';
+  document.getElementById('k_jab').value = KOP.jab || '';
+  document.getElementById('k_pemohon').value = KOP.pemohon || '';
+  document.getElementById('k_fin').value = KOP.fin || '';
+}
+
+function simpanKop(){
+  KOP.nama = document.getElementById('k_nama').value;
+  KOP.alamat = document.getElementById('k_alamat').value;
+  KOP.npwp = document.getElementById('k_npwp').value;
+  KOP.rek = document.getElementById('k_rek').value;
+  KOP.dir = document.getElementById('k_dir').value;
+  KOP.jab = document.getElementById('k_jab').value;
+  KOP.pemohon = document.getElementById('k_pemohon').value;
+  KOP.fin = document.getElementById('k_fin').value;
+  try{ localStorage.setItem('SBR_KOP_CFG', JSON.stringify(KOP)); }catch(e){}
+  renderCetak();
+  showAlert('Pengaturan kop, logo, dan penandatangan berhasil disimpan.');
+}
+
+function uploadLogo(inp){
+  if(!inp.files || !inp.files[0]) return;
+  const r = new FileReader();
+  r.onload = function(e){
+    KOP.logo = e.target.result;
+    simpanKop();
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+function hapusLogo(){
+  KOP.logo = '';
+  simpanKop();
+}
+
+function toggleKop(){
+  const p = document.getElementById('panelKop');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+async function loadData(){
+  try{
+    const res = await fetch('/api/data', { cache: 'no-store' });
+    const json = await res.json();
+    DATA = Array.isArray(json) ? json : (json.transactions || []);
+    document.getElementById('statusInfo').textContent = 'Terhubung ke Server Lokal • ' + DATA.length + ' transaksi';
+    refreshAll();
+  }catch(e){
+    document.getElementById('statusInfo').textContent = 'Gagal membaca server lokal';
+  }
+}
+
+async function saveData(){
+  try{
+    await fetch('/api/save', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(DATA)
+    });
+    document.getElementById('statusInfo').textContent = 'Tersimpan otomatis • ' + DATA.length + ' transaksi';
+  }catch(e){
+    showAlert('Gagal menyimpan ke server lokal. Pastikan jendela server SBR masih terbuka.', false);
+  }
+}
+
+function refreshAll(){
+  updateDatalists();
+  renderDashboard();
+  renderJurnal();
+  isiOpsiFilter();
+  isiDropdownCetak();
+}
+
+function updateDatalists(){
+  const setList = (id, arr) => {
+    const uniq = [...new Set(arr.filter(Boolean))].sort();
+    document.getElementById(id).innerHTML = uniq.map(v=>`<option value="${v}">`).join('');
+  };
+  setList('dl_proyek', DATA.map(d=>d.proyek));
+  setList('dl_pos', DATA.map(d=>d.pos));
+  setList('dl_pihak', DATA.map(d=>d.pihak));
+}
+
+function renderDashboard(){
+  let bsi=0, mandiri=0, kas=0, sisaPiutang=0, sisaHutang=0;
+  const segMap={}, prjMap={}, pihakMap={};
+
+  DATA.forEach(t=>{
+    const deb = parseNum(t.debet), kre = parseNum(t.kredit), dpp = parseNum(t.dpp);
+    const sisa = hitungSisa(t);
+    const bank = (t.bank || 'Bank BSI').toLowerCase();
+    if(bank.includes('mandiri')) mandiri += (deb - kre);
+    else if(bank.includes('kas')) kas += (deb - kre);
+    else bsi += (deb - kre);
+
+    const isIn = deb > 0 || (t.no_peng||'').toLowerCase() === 'cash in';
+    if(isIn){ if(sisa > 0) sisaPiutang += sisa; }
+    else { if(sisa > 0) sisaHutang += sisa; }
+
+    const seg = t.segmen || 'LAINNYA';
+    if(!segMap[seg]) segMap[seg] = {deb:0, kre:0, dpp:0};
+    segMap[seg].deb += deb; segMap[seg].kre += kre; segMap[seg].dpp += dpp;
+
+    const prj = t.proyek || 'UMUM';
+    if(!prjMap[prj]) prjMap[prj] = {deb:0, kre:0};
+    prjMap[prj].deb += deb; prjMap[prj].kre += kre;
+
+    const phk = t.pihak || 'Lainnya';
+    if(!pihakMap[phk]) pihakMap[phk] = {deb:0, kre:0, sisa:0};
+    pihakMap[phk].deb += deb; pihakMap[phk].kre += kre; pihakMap[phk].sisa += sisa;
+  });
+
+  document.getElementById('kpiCards').innerHTML = `
+    <div class="card"><h3>Saldo Bank BSI</h3><div class="val" style="color:#059669">Rp ${rpDec(bsi)}</div></div>
+    <div class="card"><h3>Saldo Bank Mandiri</h3><div class="val" style="color:#2563eb">Rp ${rpDec(mandiri)}</div></div>
+    <div class="card"><h3>Total Saldo Kas &amp; Bank</h3><div class="val">Rp ${rpDec(bsi+mandiri+kas)}</div></div>
+    <div class="card"><h3>Sisa Piutang / Hutang Real</h3><div class="val" style="color:#d97706">Rp ${rp(sisaPiutang)} / ${rp(sisaHutang)}</div></div>
+  `;
+
+  document.getElementById('tblSegmen').innerHTML = `<table><thead><tr><th>Segmen</th><th class="num">Masuk (Debet)</th><th class="num">Keluar (Kredit)</th><th class="num">Selisih Kas</th></tr></thead><tbody>` +
+    Object.entries(segMap).map(([k,v])=>`<tr><td><b>${k}</b></td><td class="num">${rp(v.deb)}</td><td class="num">${rp(v.kre)}</td><td class="num">${rp(v.deb-v.kre)}</td></tr>`).join('') + `</tbody></table>`;
+
+  document.getElementById('tblProyek').innerHTML = `<table><thead><tr><th>Proyek</th><th class="num">Masuk (Debet)</th><th class="num">Keluar (Kredit)</th><th class="num">Net Kas</th></tr></thead><tbody>` +
+    Object.entries(prjMap).map(([k,v])=>`<tr><td><b>${k}</b></td><td class="num">${rp(v.deb)}</td><td class="num">${rp(v.kre)}</td><td class="num">${rp(v.deb-v.kre)}</td></tr>`).join('') + `</tbody></table>`;
+
+  document.getElementById('tblPihak').innerHTML = `<table><thead><tr><th>Pihak Terkait</th><th class="num">Total Diterima (Debet)</th><th class="num">Total Dibayar (Kredit)</th><th class="num">Sisa Tagihan Real</th></tr></thead><tbody>` +
+    Object.entries(pihakMap).map(([k,v])=>`<tr><td><b>${k}</b></td><td class="num">${rp(v.deb)}</td><td class="num">${rp(v.kre)}</td><td class="num">${rp(v.sisa)}</td></tr>`).join('') + `</tbody></table>`;
+}
+
+function renderJurnal(){
+  const q = (document.getElementById('cariJurnal').value || '').toLowerCase();
+  const rows = [];
+  DATA.forEach((t, idx)=>{
+    const hay = [t.tgl_real,t.bank,t.proyek,t.pihak,t.no_peng,t.no_po,t.no_inv,t.uraian].join(' ').toLowerCase();
+    if(q && !hay.includes(q)) return;
+    const net = parseNum(t.net) || (parseNum(t.dpp)+parseNum(t.ppn)-parseNum(t.pph));
+    const sisa = hitungSisa(t);
+    const dok = [t.no_peng, t.no_po, t.no_inv].filter(Boolean).join(' / ');
+    const tglDok = [t.tgl_peng, t.tgl_po, t.tgl_inv].filter(Boolean).join(' | ');
+    rows.push(`<tr>
+      <td>${idx+1}</td>
+      <td style="white-space:nowrap">${t.tgl_real||'-'}</td>
+      <td>${t.bank||''}</td>
+      <td><b>${t.proyek||''}</b><div style="font-size:10px;color:#64748b">${t.segmen||''}</div></td>
+      <td>${t.pihak||''}</td>
+      <td>${dok||'-'}</td>
+      <td style="font-size:11px;color:#475569">${tglDok||'-'}</td>
+      <td>${t.uraian||''}</td>
+      <td class="num">${rp(parseNum(t.dpp))}</td>
+      <td class="num">${rp(parseNum(t.ppn))}</td>
+      <td class="num">${rp(parseNum(t.pph))}</td>
+      <td class="num"><b>${rp(net)}</b></td>
+      <td class="num" style="color:#059669">${parseNum(t.debet)?rp(parseNum(t.debet)):''}</td>
+      <td class="num" style="color:#dc2626">${parseNum(t.kredit)?rp(parseNum(t.kredit)):''}</td>
+      <td class="num">${sisa>0?`<span class="badge b-sisa">${rp(sisa)}</span>`:'<span class="badge b-lunas">Lunas</span>'}</td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn-amber" style="padding:3px 7px;font-size:11px" onclick="editTx(${idx})">✏️ Edit</button>
+        <button type="button" class="btn-red" style="padding:3px 7px;font-size:11px" onclick="hapusTx(${idx})">🗑️</button>
+      </td>
+    </tr>`);
+  });
+  document.getElementById('jmlBaris').textContent = rows.length;
+  document.getElementById('tbodyJurnal').innerHTML = rows.join('');
+}
+
+function editTx(idx){
+  const t = DATA[idx];
+  if(!t) return;
+  EDIT_IDX = idx;
+  document.getElementById('f_tgl_real').value = t.tgl_real || '';
+  document.getElementById('f_bank').value = t.bank || 'Bank BSI';
+  document.getElementById('f_segmen').value = t.segmen || 'PROYEK';
+  document.getElementById('f_proyek').value = t.proyek || '';
+  document.getElementById('f_pos').value = t.pos || '';
+  document.getElementById('f_pihak').value = t.pihak || '';
+  document.getElementById('f_no_peng').value = t.no_peng || '';
+  document.getElementById('f_tgl_peng').value = t.tgl_peng || '';
+  document.getElementById('f_no_po').value = t.no_po || '';
+  document.getElementById('f_tgl_po').value = t.tgl_po || '';
+  document.getElementById('f_no_inv').value = t.no_inv || '';
+  document.getElementById('f_tgl_inv').value = t.tgl_inv || '';
+  document.getElementById('f_dpp').value = parseNum(t.dpp) ? rp(parseNum(t.dpp)) : '';
+  document.getElementById('f_ppn').value = parseNum(t.ppn) ? rp(parseNum(t.ppn)) : '';
+  document.getElementById('f_pph').value = parseNum(t.pph) ? rp(parseNum(t.pph)) : '';
+  document.getElementById('f_debet').value = parseNum(t.debet) ? rp(parseNum(t.debet)) : '';
+  document.getElementById('f_kredit').value = parseNum(t.kredit) ? rp(parseNum(t.kredit)) : '';
+  document.getElementById('f_uraian').value = t.uraian || '';
+  hitungNet();
+
+  document.getElementById('editBanner').style.display = 'flex';
+  document.getElementById('editLabel').textContent = 'Sedang Mengedit Transaksi Baris #' + (idx+1) + ' (' + (t.pihak||'') + ')';
+  document.getElementById('formTitle').textContent = 'Edit Transaksi Baris #' + (idx+1);
+  document.getElementById('btnSimpan').textContent = '💾 Simpan Perubahan';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function batalEdit(){
+  EDIT_IDX = -1;
+  ['f_tgl_real','f_proyek','f_pos','f_pihak','f_no_peng','f_tgl_peng','f_no_po','f_tgl_po','f_no_inv','f_tgl_inv','f_dpp','f_ppn','f_pph','f_net','f_debet','f_kredit','f_uraian'].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('editBanner').style.display = 'none';
+  document.getElementById('formTitle').textContent = 'Tambah Transaksi Baru';
+  document.getElementById('btnSimpan').textContent = '💾 Simpan Transaksi';
+}
+
+async function simpanTx(){
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const ppn = parseNum(document.getElementById('f_ppn').value);
+  const pph = parseNum(document.getElementById('f_pph').value);
+  const item = {
+    tgl_real: document.getElementById('f_tgl_real').value,
+    bank: document.getElementById('f_bank').value,
+    segmen: document.getElementById('f_segmen').value,
+    proyek: document.getElementById('f_proyek').value.trim(),
+    pos: document.getElementById('f_pos').value.trim(),
+    pihak: document.getElementById('f_pihak').value.trim(),
+    no_peng: document.getElementById('f_no_peng').value.trim(),
+    tgl_peng: document.getElementById('f_tgl_peng').value,
+    no_po: document.getElementById('f_no_po').value.trim(),
+    tgl_po: document.getElementById('f_tgl_po').value,
+    no_inv: document.getElementById('f_no_inv').value.trim(),
+    tgl_inv: document.getElementById('f_tgl_inv').value,
+    uraian: document.getElementById('f_uraian').value.trim(),
+    dpp: dpp, ppn: ppn, pph: pph, net: dpp + ppn - pph,
+    debet: parseNum(document.getElementById('f_debet').value),
+    kredit: parseNum(document.getElementById('f_kredit').value)
+  };
+  if(EDIT_IDX >= 0){
+    DATA[EDIT_IDX] = item;
+    showAlert('Perubahan transaksi berhasil disimpan.');
+  } else {
+    DATA.push(item);
+    showAlert('Transaksi baru berhasil ditambahkan.');
+  }
+  batalEdit();
+  await saveData();
+  refreshAll();
+}
+
+async function hapusTx(idx){
+  if(!confirm('Hapus transaksi baris #' + (idx+1) + ' ini?')) return;
+  DATA.splice(idx, 1);
+  if(EDIT_IDX === idx) batalEdit();
+  await saveData();
+  refreshAll();
+  showAlert('Transaksi berhasil dihapus.');
+}
+
+function isiOpsiFilter(){
+  const mode = document.getElementById('fltMode').value;
+  const sel = document.getElementById('fltVal');
+  let vals = [];
+  if(mode === 'PO') vals = DATA.map(d=>d.no_po);
+  else if(mode === 'PROYEK') vals = DATA.map(d=>d.proyek);
+  else if(mode === 'PIHAK') vals = DATA.map(d=>d.pihak);
+  else if(mode === 'BANK') vals = DATA.map(d=>d.bank);
+  const uniq = [...new Set(vals.filter(v => v && v !== '-'))].sort();
+  sel.innerHTML = '<option value="">-- Semua --</option>' + uniq.map(v=>`<option value="${v}">${v}</option>`).join('');
+  sel.disabled = (mode === 'ALL' || mode === 'SISA');
+  renderFilter();
+}
+
+function renderFilter(){
+  const mode = document.getElementById('fltMode').value;
+  const val = document.getElementById('fltVal').value;
+  const list = DATA.filter(t=>{
+    if(mode === 'ALL') return true;
+    if(mode === 'SISA') return hitungSisa(t) > 0;
+    if(!val) return true;
+    if(mode === 'PO') return t.no_po === val;
+    if(mode === 'PROYEK') return t.proyek === val;
+    if(mode === 'PIHAK') return t.pihak === val;
+    if(mode === 'BANK') return t.bank === val;
+    return true;
+  });
+  let net=0, deb=0, kre=0, sisa=0;
+  document.getElementById('tbodyFilter').innerHTML = list.map(t=>{
+    const n = parseNum(t.net) || (parseNum(t.dpp)+parseNum(t.ppn)-parseNum(t.pph));
+    const s = hitungSisa(t);
+    net += n; deb += parseNum(t.debet); kre += parseNum(t.kredit); sisa += s;
+    return `<tr><td>${t.tgl_real||'-'}</td><td>${t.proyek||''}</td><td>${t.pihak||''}</td><td>${t.no_po||'-'}</td><td>${t.no_inv||'-'}</td><td>${t.uraian||''}</td><td class="num">${rp(n)}</td><td class="num">${rp(parseNum(t.debet))}</td><td class="num">${rp(parseNum(t.kredit))}</td><td class="num">${rp(s)}</td></tr>`;
+  }).join('');
+  document.getElementById('fltSummary').innerHTML = `
+    <div class="card"><h3>Jumlah Baris</h3><div class="val">${list.length}</div></div>
+    <div class="card"><h3>Total Net Tagihan</h3><div class="val">Rp ${rp(net)}</div></div>
+    <div class="card"><h3>Total Debet / Kredit</h3><div class="val">Rp ${rp(deb)} / ${rp(kre)}</div></div>
+    <div class="card"><h3>Sisa Belum Lunas</h3><div class="val" style="color:#d97706">Rp ${rp(sisa)}</div></div>
+  `;
+}
+
+function isiDropdownCetak(){
+  const jenis = document.getElementById('c_jenis').value;
+  const sel = document.getElementById('c_nomor');
+  const prevVal = sel.value;
+  const vals = jenis === 'PNG'
+    ? DATA.map(d=>d.no_peng).filter(v=>v && v.toLowerCase()!=='cash in' && v!=='BANK 2025' && v!=='SETOR MODAL' && v!=='-')
+    : DATA.map(d=>d.no_inv).filter(v=>v && v!=='-');
+  const uniq = [...new Set(vals)];
+  sel.innerHTML = uniq.map(v=>`<option value="${v}">${v}</option>`).join('');
+  if(prevVal && uniq.includes(prevVal)) sel.value = prevVal;
+  renderCetak();
+}
+
+function renderCetak(){
+  const jenis = document.getElementById('c_jenis').value;
+  const no = document.getElementById('c_nomor').value;
+  const items = DATA.filter(t => jenis === 'PNG' ? t.no_peng === no : t.no_inv === no);
+  const head = items[0] || {};
+  const logoHtml = KOP.logo ? `<img src="${KOP.logo}" alt="Logo">` : '';
+  const kopHtml = `<div class="kop-box">${logoHtml}<div class="kop-text"><h2>${KOP.nama}</h2><p>${KOP.alamat} | NPWP: ${KOP.npwp}</p></div></div>`;
+
+  if(!items.length){
+    document.getElementById('areaCetak').innerHTML = kopHtml + '<p>Pilih nomor dokumen di atas untuk menampilkan pratinjau cetak.</p>';
+    return;
+  }
+
+  let totDpp=0, totPpn=0, totPph=0, totNet=0, totBayar=0;
+  items.forEach(t=>{
+    totDpp += parseNum(t.dpp); totPpn += parseNum(t.ppn); totPph += parseNum(t.pph);
+    totNet += parseNum(t.net) || (parseNum(t.dpp)+parseNum(t.ppn)-parseNum(t.pph));
+    totBayar += parseNum(t.debet) + parseNum(t.kredit);
+  });
+
+  if(jenis === 'INV'){
+    document.getElementById('areaCetak').innerHTML = kopHtml + `
+      <h3 style="text-align:center;margin-bottom:12px;text-decoration:underline">INVOICE PENAGIHAN</h3>
+      <table style="margin-bottom:12px">
+        <tr><td style="width:55%"><b>Kepada Yth:</b><br>${head.pihak||'-'}<br>Proyek: ${head.proyek||'-'}</td>
+        <td><b>No. Invoice:</b> ${no}<br><b>Tgl Invoice:</b> ${head.tgl_inv||'-'}<br><b>No. PO:</b> ${head.no_po||'-'} (${head.tgl_po||'-'})</td></tr>
+      </table>
+      <table>
+        <thead><tr><th style="width:36px">No</th><th>Uraian Pekerjaan / Item</th><th style="width:60px" class="num">Qty</th><th style="width:70px">Satuan</th><th class="num">Harga Satuan</th><th class="num">Total Harga</th></tr></thead>
+        <tbody>${items.map((t,i)=>`<tr><td>${i+1}</td><td>${t.uraian||''}</td><td class="num" contenteditable="true">1</td><td contenteditable="true">Ls</td><td class="num">${rp(parseNum(t.dpp))}</td><td class="num">${rp(parseNum(t.dpp))}</td></tr>`).join('')}</tbody>
+        <tfoot>
+          <tr><td colspan="5" class="num"><b>Subtotal DPP</b></td><td class="num"><b>Rp ${rp(totDpp)}</b></td></tr>
+          <tr><td colspan="5" class="num">PPN</td><td class="num">Rp ${rp(totPpn)}</td></tr>
+          <tr><td colspan="5" class="num">Potongan PPh</td><td class="num">(Rp ${rp(totPph)})</td></tr>
+          <tr><td colspan="5" class="num"><b>TOTAL TAGIHAN NET</b></td><td class="num"><b>Rp ${rp(totNet)}</b></td></tr>
+        </tfoot>
+      </table>
+      <div style="margin-top:12px;font-size:12px;border:1px solid #cbd5e1;padding:8px"><b>Pembayaran Transfer Ke:</b><br>${KOP.rek}</div>
+      <div class="ttd-grid"><div></div><div></div><div>Hormat Kami,<br><b>${KOP.nama}</b><div class="ttd-space"></div><u><b>${KOP.dir}</b></u><br>${KOP.jab}</div></div>
+    `;
+  } else if(jenis === 'KWT'){
+    const nomKwt = totNet || totBayar;
+    document.getElementById('areaCetak').innerHTML = kopHtml + `
+      <h3 style="text-align:center;margin-bottom:14px;text-decoration:underline">KUITANSI PEMBAYARAN</h3>
+      <table>
+        <tr><td style="width:180px"><b>Nomor Kuitansi</b></td><td>KWT-${no}</td></tr>
+        <tr><td><b>Sudah Terima Dari</b></td><td>${head.pihak||'-'}</td></tr>
+        <tr><td><b>Uang Sejumlah</b></td><td><b>Rp ${rp(nomKwt)}</b></td></tr>
+        <tr><td><b>Untuk Pembayaran</b></td><td>${items.map(t=>t.uraian).join('; ')} (Ref. Invoice: ${no})</td></tr>
+      </table>
+      <div class="ttd-grid"><div></div><div></div><div>${head.tgl_real||head.tgl_inv||''}<br>Penerima,<div class="ttd-space" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:10px">[Materai Rp 10.000]</div><u><b>${KOP.dir}</b></u><br>${KOP.jab}</div></div>
+    `;
+  } else {
+    const nomPng = totBayar || totNet || totDpp;
+    document.getElementById('areaCetak').innerHTML = kopHtml + `
+      <h3 style="text-align:center;margin-bottom:12px;text-decoration:underline">FORMULIR PENGAJUAN DANA</h3>
+      <table style="margin-bottom:12px">
+        <tr><td><b>No. Pengajuan:</b> ${no}</td><td><b>Tanggal:</b> ${head.tgl_peng||head.tgl_real||'-'}</td></tr>
+        <tr><td><b>Proyek:</b> ${head.proyek||'-'}</td><td><b>Penerima / PIC:</b> ${head.pihak||'-'}</td></tr>
+      </table>
+      <table>
+        <thead><tr><th style="width:40px">No</th><th>Uraian Keperluan Pengajuan (Detail Terlampir)</th><th class="num">Jumlah Dana (Rp)</th></tr></thead>
+        <tbody>${items.map((t,i)=>`<tr><td>${i+1}</td><td>${t.uraian||''}</td><td class="num">${rp(parseNum(t.kredit)||parseNum(t.net)||parseNum(t.dpp))}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="2" class="num"><b>TOTAL PENGAJUAN DANA</b></td><td class="num"><b>Rp ${rp(nomPng)}</b></td></tr></tfoot>
+      </table>
+      <div class="ttd-grid">
+        <div>Diajukan Oleh,<div class="ttd-space"></div><u><b>${KOP.pemohon}</b></u><br>PIC / Pemohon</div>
+        <div>Diperiksa Oleh,<div class="ttd-space"></div><u><b>${KOP.fin}</b></u><br>Finance / Admin</div>
+        <div>Disetujui Oleh,<div class="ttd-space"></div><u><b>${KOP.dir}</b></u><br>${KOP.jab}</div>
+      </div>
+    `;
+  }
+}
+
+function parseCSVText(text){
+  const firstLine = text.split(/\r?\n/)[0] || '';
+  const sep = (firstLine.split(';').length >= firstLine.split(',').length) ? ';' : ',';
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i], nx = text[i+1];
+    if(inQ){
+      if(ch === '"' && nx === '"'){ cur += '"'; i++; }
+      else if(ch === '"'){ inQ = false; }
+      else { cur += ch; }
+    } else {
+      if(ch === '"'){ inQ = true; }
+      else if(ch === sep){ row.push(cur); cur = ''; }
+      else if(ch === '\n' || (ch === '\r' && nx === '\n')){
+        if(ch === '\r') i++;
+        row.push(cur); rows.push(row); row = []; cur = '';
+      } else { cur += ch; }
+    }
+  }
+  if(cur || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function normDate(s){
+  if(!s) return '';
+  s = s.trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})[\s\/-](\d{1,2})[\s\/-](\d{4})$/);
+  if(m) return m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0');
+  return s;
+}
+
+function importCSV(inp){
+  if(!inp.files || !inp.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    const rows = parseCSVText(e.target.result);
+    if(rows.length < 2){ showAlert('File CSV kosong.', false); return; }
+    const hdr = rows[0].map(h=>h.trim().toLowerCase());
+    const idxOf = (keys) => hdr.findIndex(h=>keys.some(k=>h.includes(k)));
+    const iReal = idxOf(['tgl_real','realisasi']);
+    const iBank = idxOf(['bank']);
+    const iSeg = idxOf(['segmen']);
+    const iPrj = idxOf(['proyek','pusat_biaya']);
+    const iPos = idxOf(['pos']);
+    const iPhk = idxOf(['pihak']);
+    const iNoPeng = idxOf(['no_peng']);
+    const iTglPeng = idxOf(['tgl_peng']);
+    const iNoPo = idxOf(['no_po']);
+    const iTglPo = idxOf(['tgl_po']);
+    const iNoInv = idxOf(['no_inv']);
+    const iTglInv = idxOf(['tgl_inv']);
+    const iUr = idxOf(['uraian','keterangan']);
+    const iDpp = idxOf(['dpp']);
+    const iPpn = idxOf(['ppn']);
+    const iPph = idxOf(['pph']);
+    const iDeb = idxOf(['debet','debit']);
+    const iKre = idxOf(['kredit']);
+
+    const parsed = [];
+    for(let r=1;r<rows.length;r++){
+      const c = rows[r];
+      const ur = iUr>=0 ? (c[iUr]||'').trim() : '';
+      const phk = iPhk>=0 ? (c[iPhk]||'').trim() : '';
+      const dpp = iDpp>=0 ? parseNum(c[iDpp]) : 0;
+      const ppn = iPpn>=0 ? parseNum(c[iPpn]) : 0;
+      const pph = iPph>=0 ? parseNum(c[iPph]) : 0;
+      const deb = iDeb>=0 ? parseNum(c[iDeb]) : 0;
+      const kre = iKre>=0 ? parseNum(c[iKre]) : 0;
+      if(!ur && !phk && !dpp && !deb && !kre) continue;
+      parsed.push({
+        tgl_real: iReal>=0 ? normDate(c[iReal]) : '',
+        bank: iBank>=0 ? (c[iBank]||'Bank BSI').trim() : 'Bank BSI',
+        segmen: iSeg>=0 ? (c[iSeg]||'PROYEK').trim() : 'PROYEK',
+        proyek: iPrj>=0 ? (c[iPrj]||'').trim() : '',
+        pos: iPos>=0 ? (c[iPos]||'').trim() : '',
+        pihak: phk,
+        no_peng: iNoPeng>=0 ? (c[iNoPeng]||'').trim() : '',
+        tgl_peng: iTglPeng>=0 ? normDate(c[iTglPeng]) : '',
+        no_po: iNoPo>=0 ? (c[iNoPo]||'').trim() : '',
+        tgl_po: iTglPo>=0 ? normDate(c[iTglPo]) : '',
+        no_inv: iNoInv>=0 ? (c[iNoInv]||'').trim() : '',
+        tgl_inv: iTglInv>=0 ? normDate(c[iTglInv]) : '',
+        uraian: ur, dpp: dpp, ppn: ppn, pph: pph, net: dpp+ppn-pph, debet: deb, kredit: kre
+      });
+    }
+    if(!parsed.length){ showAlert('Tidak ada baris transaksi valid yang terbaca.', false); return; }
+    const replace = confirm('Ditemukan ' + parsed.length + ' transaksi valid. Klik OK untuk MENGGANTI seluruh data lama, atau Cancel untuk MENAMBAHKAN di bawah data lama.');
+    DATA = replace ? parsed : DATA.concat(parsed);
+    await saveData();
+    refreshAll();
+    inp.value = '';
+    showAlert('Berhasil mengimpor ' + parsed.length + ' transaksi ke sistem.');
+  };
+  reader.readAsText(inp.files[0]);
+}
+
+async function exportCSV(){
+  const header = ['No','Tgl_Real','Bank','Segmen','Proyek','Pos','Pihak','No_Pengajuan','Tgl_Peng','No_PO','Tgl_PO','No_Inv','Tgl_Inv','Uraian','DPP','PPN','PPh','Net_Tagihan','Debet','Kredit','Sisa_Real'];
+  const lines = [header.join(';')];
+  DATA.forEach((t,i)=>{
+    const net = parseNum(t.net) || (parseNum(t.dpp)+parseNum(t.ppn)-parseNum(t.pph));
+    const clean = (s) => '"' + String(s||'').replace(/"/g,'""').replace(/\r?\n/g,' ') + '"';
+    lines.push([
+      i+1, clean(t.tgl_real), clean(t.bank), clean(t.segmen), clean(t.proyek), clean(t.pos), clean(t.pihak),
+      clean(t.no_peng), clean(t.tgl_peng), clean(t.no_po), clean(t.tgl_po), clean(t.no_inv), clean(t.tgl_inv),
+      clean(t.uraian), parseNum(t.dpp), parseNum(t.ppn), parseNum(t.pph), net, parseNum(t.debet), parseNum(t.kredit), hitungSisa(t)
+    ].join(';'));
+  });
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+  try{
+    const res = await fetch('/api/export', {method:'POST', body: csvContent});
+    const info = await res.json();
+    showAlert('File CSV berhasil disimpan di folder server: ' + (info.file || 'Export_Jurnal_SBR.csv'));
+  }catch(e){
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+    a.download = 'Export_Jurnal_SBR.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showAlert('File CSV berhasil diunduh.');
+  }
+}
+
+loadKop();
+loadData();
+</script>
+
+</body>
+</html>

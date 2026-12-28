@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pembukuan Intranet - PT Sinar Budi Rahayu</title>
+<style>
+  :root {
+    --primary: #1b365d;
+    --primary-light: #2b548f;
+    --accent: #0284c7;
+    --success: #15803d;
+    --warning: #b45309;
+    --danger: #b91c1c;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+  .header {
+    background: var(--primary); color: #fff; padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+  .header p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-info { background: #0284c7; color: #fff; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-warning { background: #f59e0b; color: #1e293b; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-secondary { background: #64748b; color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+  .tabs {
+    display: flex; background: #fff; border-bottom: 2px solid var(--border);
+    padding: 0 24px; gap: 4px; overflow-x: auto;
+  }
+  .tab {
+    padding: 11px 16px; cursor: pointer; font-weight: 600; color: #475569;
+    border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #f8fafc; }
+
+  .container { max-width: 1400px; margin: 18px auto; padding: 0 20px; }
+  .alert {
+    padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; display: none;
+    font-weight: 600;
+  }
+  .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+  .card {
+    background: var(--card); border-radius: 8px; padding: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 18px; border: 1px solid #e2e8f0;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 15px; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi {
+    background: #fff; border-radius: 8px; padding: 14px 16px; border-left: 4px solid var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .kpi.green { border-left-color: #16a34a; }
+  .kpi.red { border-left-color: #dc2626; }
+  .kpi.amber { border-left-color: #d97706; }
+  .kpi.blue { border-left-color: #0284c7; }
+  .kpi-title { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .kpi-val { font-size: 18px; font-weight: 700; margin-top: 4px; color: var(--text); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 11px; font-weight: 700; color: #334155; }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px;
+    background: #fff;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(2,132,199,0.15);
+  }
+  .num-input { text-align: right; font-weight: 600; font-family: Consolas, monospace; }
+  .tax-btns { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+  .tax-btn {
+    background: #e2e8f0; border: none; border-radius: 4px; padding: 2px 6px;
+    font-size: 10px; font-weight: 700; cursor: pointer; color: #334155;
+  }
+  .tax-btn:hover { background: #cbd5e1; }
+
+  .table-wrap { overflow-x: auto; max-height: 560px; border: 1px solid #e2e8f0; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: #1e293b; color: #fff; padding: 9px 10px; text-align: left;
+    position: sticky; top: 0; z-index: 2; white-space: nowrap; font-size: 11px;
+  }
+  td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+  .badge {
+    padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .bg-lunas { background: #dcfce7; color: #166534; }
+  .bg-sisa { background: #fee2e2; color: #991b1b; }
+  .bg-proses { background: #fef3c7; color: #92400e; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .print-sheet {
+    background: #fff; padding: 28px 34px; border: 1px solid #94a3b8;
+    max-width: 820px; margin: 14px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .print-header { border-bottom: 3px double #1e293b; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; }
+  .print-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  .print-table th { background: #e2e8f0; color: #0f172a; border: 1px solid #64748b; position: static; }
+  .print-table td { border: 1px solid #64748b; padding: 6px 8px; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; margin: 0; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>PT SINAR BUDI RAHAYU — SISTEM PEMBUKUAN & KONTROL PROYEK</h1>
+    <p>Database Intranet Lokal (Real-Time JSON & Excel CSV Sync)</p>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn btn-info" onclick="loadData(true)">🔄 Refresh Data</button>
+    <button type="button" class="btn btn-primary" onclick="triggerImport()">📂 Import Excel (CSV)</button>
+    <button type="button" class="btn btn-success" onclick="exportCSV()">📥 Export Excel (CSV)</button>
+    <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none" onchange="handleImportFile(event)">
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('jurnal', this)">📒 Buku Jurnal & Input</div>
+  <div class="tab" onclick="switchTab('dashboard', this)">📊 Dashboard & Rekap</div>
+  <div class="tab" onclick="switchTab('kontrol', this)">🔍 Kontrol PO & Filter</div>
+  <div class="tab" onclick="switchTab('cetak', this)">🖨️ Cetak Pengajuan / Invoice / Kuitansi</div>
+</div>
+
+<div class="container">
+  <div id="alertBox" class="alert"></div>
+
+  <!-- TAB 1: JURNAL & INPUT -->
+  <div id="sec-jurnal" class="section active">
+    <div class="card" id="formCard">
+      <h2 id="formTitle">➕ Input Transaksi Baru</h2>
+      <div id="editBanner" class="alert alert-warning" style="display:none; margin-bottom:12px;">
+        Mode Edit Transaksi Aktif — Ubah data di bawah lalu klik <b>Simpan Perubahan</b>.
+      </div>
+      <input type="hidden" id="editIndex" value="-1">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tgl Realisasi (Bayar / Cair)</label>
+          <input type="date" id="f_tgl_real">
+        </div>
+        <div class="form-group">
+          <label>Tgl Pengajuan</label>
+          <input type="date" id="f_tgl_peng">
+        </div>
+        <div class="form-group">
+          <label>Tgl PO / Kontrak</label>
+          <input type="date" id="f_tgl_po">
+        </div>
+        <div class="form-group">
+          <label>Tgl Invoice</label>
+          <input type="date" id="f_tgl_inv">
+        </div>
+        <div class="form-group">
+          <label>Akun Bank / Kas</label>
+          <select id="f_bank">
+            <option value="Bank BSI">Bank BSI</option>
+            <option value="Bank Mandiri">Bank Mandiri</option>
+            <option value="Bank BCA">Bank BCA</option>
+            <option value="Kas Tunai">Kas Tunai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Segmen Usaha</label>
+          <select id="f_segmen">
+            <option value="PROYEK">PROYEK</option>
+            <option value="NON PROYEK">NON PROYEK</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Proyek / Pusat Biaya</label>
+          <input type="text" id="f_proyek" list="listProyek" placeholder="Pilih atau ketik proyek...">
+          <datalist id="listProyek"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Pos / Kategori</label>
+          <input type="text" id="f_pos" list="listPos" placeholder="Customer / Vendor / Operasional...">
+          <datalist id="listPos"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Pihak Terkait (Client / Vendor / PIC)</label>
+          <input type="text" id="f_pihak" list="listPihak" placeholder="Nama perusahaan atau PIC...">
+          <datalist id="listPihak"></datalist>
+        </div>
+        <div class="form-group">
+          <label>No. Pengajuan (atau Cash In)</label>
+          <input type="text" id="f_no_peng" placeholder="Misal: LOG-001 atau Cash In">
+        </div>
+        <div class="form-group">
+          <label>No. PO / Kontrak</label>
+          <input type="text" id="f_no_po" placeholder="Nomor PO...">
+        </div>
+        <div class="form-group">
+          <label>No. Invoice / Kuitansi</label>
+          <input type="text" id="f_no_inv" placeholder="Nomor Invoice...">
+        </div>
+        <div class="form-group">
+          <label>DPP / Nilai Pokok (Rp)</label>
+          <input type="text" id="f_dpp" class="num-input" value="0" oninput="formatInputNum(this); calcNet();">
+        </div>
+        <div class="form-group">
+          <label>PPN (Rp)</label>
+          <input type="text" id="f_ppn" class="num-input" value="0" oninput="formatInputNum(this); calcNet();">
+          <div class="tax-btns">
+            <button type="button" class="tax-btn" onclick="applyTax('ppn', 0.11)">11%</button>
+            <button type="button" class="tax-btn" onclick="applyTax('ppn', 0.011)">1,1%</button>
+            <button type="button" class="tax-btn" onclick="applyTax('ppn', 0)">0%</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>PPh (Rp)</label>
+          <input type="text" id="f_pph" class="num-input" value="0" oninput="formatInputNum(this); calcNet();">
+          <div class="tax-btns">
+            <button type="button" class="tax-btn" onclick="applyTax('pph', 0.02)">2%</button>
+            <button type="button" class="tax-btn" onclick="applyTax('pph', 0.04)">4%</button>
+            <button type="button" class="tax-btn" onclick="applyTax('pph', 0)">0%</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Net Tagihan Real (Otomatis)</label>
+          <input type="text" id="f_net" class="num-input" value="0" readonly style="background:#f1f5f9;">
+        </div>
+        <div class="form-group">
+          <label>Debet / Uang Masuk Bank (Rp)</label>
+          <input type="text" id="f_debet" class="num-input" value="0" oninput="formatInputNum(this)">
+        </div>
+        <div class="form-group">
+          <label>Kredit / Uang Keluar Bank (Rp)</label>
+          <input type="text" id="f_kredit" class="num-input" value="0" oninput="formatInputNum(this)">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Uraian / Keterangan Transaksi</label>
+        <input type="text" id="f_uraian" placeholder="Tulis deskripsi transaksi secara jelas...">
+      </div>
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button type="button" class="btn btn-success" id="btnSaveTx" onclick="saveTx()">💾 Simpan Transaksi</button>
+        <button type="button" class="btn btn-secondary" id="btnCancelEdit" style="display:none;" onclick="cancelEdit()">✖ Batal Edit</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0; border:none; padding:0;">📋 Daftar Transaksi Jurnal (<span id="rowCount">0</span> Baris)</h2>
+        <input type="text" id="searchBox" placeholder="🔎 Cari uraian, pihak, PO, invoice, proyek..." style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; width:300px;" oninput="renderAll()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tgl Ref</th>
+              <th>Tgl Realisasi</th>
+              <th>Bank</th>
+              <th>Proyek</th>
+              <th>Pihak Terkait</th>
+              <th>No. Pengajuan</th>
+              <th>No. PO / Inv</th>
+              <th>Uraian</th>
+              <th class="num">DPP</th>
+              <th class="num">PPN</th>
+              <th class="num">PPh</th>
+              <th class="num">Net Tagihan</th>
+              <th class="num">Debet Masuk</th>
+              <th class="num">Kredit Keluar</th>
+              <th class="num">Saldo Bank</th>
+              <th class="num">Sisa Real</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="jurnalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DASHBOARD -->
+  <div id="sec-dashboard" class="section">
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap:18px;">
+      <div class="card">
+        <h2>🏦 Saldo Per Akun Bank / Kas</h2>
+        <table>
+          <thead><tr><th>Akun Bank / Kas</th><th class="num">Total Masuk</th><th class="num">Total Keluar</th><th class="num">Saldo Akhir</th></tr></thead>
+          <tbody id="bankSummaryBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>🏗️ Rekap Per Proyek / Pusat Biaya</h2>
+        <table>
+          <thead><tr><th>Proyek / Pusat Biaya</th><th class="num">Pemasukan</th><th class="num">Pengeluaran</th><th class="num">Selisih Kas</th></tr></thead>
+          <tbody id="projectSummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🤝 Rekap Per Pihak Terkait (Client / Vendor / PIC)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pihak Terkait</th><th class="num">Net Tagihan</th><th class="num">Uang Masuk (Debet)</th><th class="num">Uang Keluar (Kredit)</th><th class="num">Sisa Hutang/Piutang</th></tr></thead>
+          <tbody id="partySummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: KONTROL PO & FILTER -->
+  <div id="sec-kontrol" class="section">
+    <div class="card">
+      <h2>🎛️ Kontrol Filter 1 Kotak Dinamis</h2>
+      <div class="form-grid" style="max-width:750px;">
+        <div class="form-group">
+          <label>1. Pilih Dasar Filter</label>
+          <select id="filterMode" onchange="updateFilterOptions()">
+            <option value="ALL">SEMUA DATA</option>
+            <option value="PO">Nomor PO / Kontrak</option>
+            <option value="PROYEK">Nama Proyek</option>
+            <option value="PIHAK">Pihak Terkait</option>
+            <option value="BANK">Akun Bank / Kas</option>
+            <option value="SISA">Status Belum Lunas (Ada Sisa)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>2. Pilih Item Spesifik</label>
+          <select id="filterValue" onchange="renderFilterTable()">
+            <option value="">-- Semua Item --</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid" id="filterKpi" style="margin-top:16px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tgl Ref</th><th>Proyek</th><th>Pihak Terkait</th><th>No. PO</th><th>No. Invoice</th><th>Uraian</th>
+              <th class="num">DPP</th><th class="num">Net Tagihan</th><th class="num">Terbayar</th><th class="num">Sisa Real</th>
+            </tr>
+          </thead>
+          <tbody id="filterBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CETAK FORM -->
+  <div id="sec-cetak" class="section">
+    <div class="card">
+      <h2>🖨️ Cetak Dokumen Otomatis (Siap Print A4)</h2>
+      <div class="form-grid" style="max-width:850px; align-items:end;">
+        <div class="form-group">
+          <label>Jenis Dokumen Cetak</label>
+          <select id="printType" onchange="populatePrintDocs()">
+            <option value="PENGAJUAN">Form Pengajuan Dana</option>
+            <option value="INVOICE">Invoice Penagihan Resmi</option>
+            <option value="KUITANSI">Kuitansi Pembayaran</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pilih Nomor Pengajuan / Invoice</label>
+          <select id="printDocNo" onchange="renderPrintPreview()"></select>
+        </div>
+        <div class="form-group">
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        </div>
+      </div>
+      <div id="printArea" class="print-sheet"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let transactions = [];
+
+function showAlert(msg, type) {
+  const box = document.getElementById('alertBox');
+  box.textContent = msg;
+  box.className = 'alert alert-' + (type || 'success');
+  box.style.display = 'block';
+  setTimeout(() => { box.style.display = 'none'; }, 5000);
+}
+
+function parseNum(val) {
+  if (typeof val === 'number') return isNaN(val) ? 0 : val;
+  if (!val) return 0;
+  let s = String(val).trim().replace(/Rp/gi, '').replace(/\s+/g, '');
+  if (s.includes('.') && s.includes(',')) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else if (s.includes(',')) {
+    const parts = s.split(',');
+    if (parts[parts.length - 1].length === 3 && parts.length > 1) {
+      s = s.replace(/,/g, '');
+    } else {
+      s = s.replace(',', '.');
+    }
+  } else if (s.includes('.')) {
+    const parts = s.split('.');
+    if (parts[parts.length - 1].length === 3) {
+      s = s.replace(/\./g, '');
+    }
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function fmtRp(n) {
+  const num = Math.round((Number(n) || 0) * 100) / 100;
+  return num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function formatInputNum(el) {
+  let raw = el.value.replace(/[^0-9,]/g, '');
+  let parts = raw.split(',');
+  let intPart = parts[0].replace(/^0+(?=\d)/, '');
+  intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  el.value = parts.length > 1 ? intPart + ',' + parts[1].slice(0, 2) : intPart;
+}
+
+function calcNet() {
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const ppn = parseNum(document.getElementById('f_ppn').value);
+  const pph = parseNum(document.getElementById('f_pph').value);
+  document.getElementById('f_net').value = fmtRp(dpp + ppn - pph);
+}
+
+function applyTax(field, rate) {
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const val = Math.round(dpp * rate);
+  document.getElementById('f_' + field).value = fmtRp(val);
+  calcNet();
+}
+
+function normalizeDate(str) {
+  if (!str) return '';
+  let s = String(str).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  let m = s.match(/^(\d{1,2})[\s\/\-\.](\d{1,2})[\s\/\-\.](\d{4})$/);
+  if (m) {
+    return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  }
+  return s;
+}
+
+function getRefDate(tx) {
+  return tx.tgl_real || tx.tgl_inv || tx.tgl_peng || tx.tgl_po || tx.tgl_tx || '';
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sec-' + name).classList.add('active');
+  if (name === 'kontrol') updateFilterOptions();
+  if (name === 'cetak') populatePrintDocs();
+}
+
+async function loadData(notify) {
+  try {
+    const res = await fetch('/api/data?t=' + Date.now());
+    if (!res.ok) throw new Error('Gagal membaca server');
+    const data = await res.json();
+    transactions = Array.isArray(data) ? data : (data.transactions || []);
+    renderAll();
+    if (notify) showAlert('Data berhasil di-refresh (' + transactions.length + ' transaksi).', 'success');
+  } catch (err) {
+    showAlert('Gagal memuat data dari server: ' + err.message, 'error');
+  }
+}
+
+async function syncServer() {
+  try {
+    const res = await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(transactions)
+    });
+    if (!res.ok) throw new Error('Server gagal menyimpan');
+    renderAll();
+  } catch (err) {
+    showAlert('Error menyimpan ke database: ' + err.message, 'error');
+  }
+}
+
+function saveTx() {
+  const dpp = parseNum(document.getElementById('f_dpp').value);
+  const ppn = parseNum(document.getElementById('f_ppn').value);
+  const pph = parseNum(document.getElementById('f_pph').value);
+  const debet = parseNum(document.getElementById('f_debet').value);
+  const kredit = parseNum(document.getElementById('f_kredit').value);
+  const tglReal = document.getElementById('f_tgl_real').value;
+  const tglPeng = document.getElementById('f_tgl_peng').value;
+  const tglPo = document.getElementById('f_tgl_po').value;
+  const tglInv = document.getElementById('f_tgl_inv').value;
+  const refDate = tglReal || tglInv || tglPeng || tglPo || new Date().toISOString().slice(0, 10);
+
+  const txObj = {
+    tgl_tx: refDate,
+    tgl_real: tglReal,
+    tgl_peng: tglPeng,
+    tgl_po: tglPo,
+    tgl_inv: tglInv,
+    bank: document.getElementById('f_bank').value,
+    segmen: document.getElementById('f_segmen').value,
+    proyek: document.getElementById('f_proyek').value.trim(),
+    pos: document.getElementById('f_pos').value.trim(),
+    pihak: document.getElementById('f_pihak').value.trim(),
+    no_peng: document.getElementById('f_no_peng').value.trim(),
+    no_po: document.getElementById('f_no_po').value.trim(),
+    no_inv: document.getElementById('f_no_inv').value.trim(),
+    uraian: document.getElementById('f_uraian').value.trim(),
+    dpp: dpp,
+    ppn: ppn,
+    pph: pph,
+    net: dpp + ppn - pph,
+    debet: debet,
+    kredit: kredit
+  };
+
+  if (!txObj.uraian && dpp === 0 && debet === 0 && kredit === 0) {
+    showAlert('Isi minimal Uraian atau nominal transaksi terlebih dahulu.', 'error');
+    return;
+  }
+
+  const editIdx = parseInt(document.getElementById('editIndex').value, 10);
+  if (editIdx >= 0 && editIdx < transactions.length) {
+    transactions[editIdx] = txObj;
+    showAlert('Perubahan transaksi berhasil disimpan!', 'success');
+  } else {
+    transactions.push(txObj);
+    showAlert('Transaksi baru berhasil ditambahkan!', 'success');
+  }
+  cancelEdit();
+  syncServer();
+}
+
+function editTx(idx) {
+  const tx = transactions[idx];
+  if (!tx) return;
+  document.getElementById('editIndex').value = idx;
+  document.getElementById('formTitle').textContent = '✏️ Edit Transaksi #' + (idx + 1);
+  document.getElementById('editBanner').style.display = 'block';
+  document.getElementById('btnSaveTx').textContent = '💾 Simpan Perubahan';
+  document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+
+  document.getElementById('f_tgl_real').value = normalizeDate(tx.tgl_real || '');
+  document.getElementById('f_tgl_peng').value = normalizeDate(tx.tgl_peng || '');
+  document.getElementById('f_tgl_po').value = normalizeDate(tx.tgl_po || '');
+  document.getElementById('f_tgl_inv').value = normalizeDate(tx.tgl_inv || '');
+  document.getElementById('f_bank').value = tx.bank || 'Bank BSI';
+  document.getElementById('f_segmen').value = tx.segmen || 'PROYEK';
+  document.getElementById('f_proyek').value = tx.proyek || '';
+  document.getElementById('f_pos').value = tx.pos || '';
+  document.getElementById('f_pihak').value = tx.pihak || '';
+  document.getElementById('f_no_peng').value = tx.no_peng || '';
+  document.getElementById('f_no_po').value = tx.no_po || '';
+  document.getElementById('f_no_inv').value = tx.no_inv || '';
+  document.getElementById('f_uraian').value = tx.uraian || '';
+  document.getElementById('f_dpp').value = fmtRp(tx.dpp || 0);
+  document.getElementById('f_ppn').value = fmtRp(tx.ppn || 0);
+  document.getElementById('f_pph').value = fmtRp(tx.pph || 0);
+  document.getElementById('f_debet').value = fmtRp(tx.debet || 0);
+  document.getElementById('f_kredit').value = fmtRp(tx.kredit || 0);
+  calcNet();
+  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  document.getElementById('editIndex').value = -1;
+  document.getElementById('formTitle').textContent = '➕ Input Transaksi Baru';
+  document.getElementById('editBanner').style.display = 'none';
+  document.getElementById('btnSaveTx').textContent = '💾 Simpan Transaksi';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+
+  ['f_tgl_real','f_tgl_peng','f_tgl_po','f_tgl_inv','f_proyek','f_pos','f_pihak','f_no_peng','f_no_po','f_no_inv','f_uraian'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  ['f_dpp','f_ppn','f_pph','f_net','f_debet','f_kredit'].forEach(id => {
+    document.getElementById(id).value = '0';
+  });
+}
+
+function deleteTx(idx) {
+  if (!confirm('Hapus transaksi baris ke-' + (idx + 1) + ' ini?')) return;
+  transactions.splice(idx, 1);
+  if (parseInt(document.getElementById('editIndex').value, 10) === idx) cancelEdit();
+  showAlert('Transaksi berhasil dihapus.', 'success');
+  syncServer();
+}
+
+function renderAll() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const tbody = document.getElementById('jurnalBody');
+  tbody.innerHTML = '';
+
+  const bankBalances = {};
+  const projects = new Set();
+  const parties = new Set();
+  const poses = new Set();
+
+  let visibleCount = 0;
+
+  transactions.forEach((tx, idx) => {
+    const bank = tx.bank || 'Bank BSI';
+    const debet = parseNum(tx.debet);
+    const kredit = parseNum(tx.kredit);
+    const dpp = parseNum(tx.dpp);
+    const ppn = parseNum(tx.ppn);
+    const pph = parseNum(tx.pph);
+    const net = dpp > 0 ? (dpp + ppn - pph) : parseNum(tx.net);
+
+    bankBalances[bank] = (bankBalances[bank] || 0) + debet - kredit;
+    const runningBal = bankBalances[bank];
+
+    const paid = debet > 0 ? debet : kredit;
+    const sisa = net > 0 ? Math.max(0, net - paid) : 0;
+
+    if (tx.proyek) projects.add(tx.proyek);
+    if (tx.pihak) parties.add(tx.pihak);
+    if (tx.pos) poses.add(tx.pos);
+
+    const searchStr = [tx.proyek, tx.pihak, tx.no_peng, tx.no_po, tx.no_inv, tx.uraian, tx.bank].join(' ').toLowerCase();
+    if (q && !searchStr.includes(q)) return;
+
+    visibleCount++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td style="white-space:nowrap;">${getRefDate(tx)}</td>
+      <td style="white-space:nowrap;">${tx.tgl_real || '-'}</td>
+      <td>${bank}</td>
+      <td><b>${tx.proyek || '-'}</b></td>
+      <td>${tx.pihak || '-'}</td>
+      <td>${tx.no_peng || '-'}</td>
+      <td>${[tx.no_po, tx.no_inv].filter(Boolean).join('<br>') || '-'}</td>
+      <td style="min-width:220px;">${tx.uraian || '-'}</td>
+      <td class="num">${fmtRp(dpp)}</td>
+      <td class="num">${fmtRp(ppn)}</td>
+      <td class="num">${fmtRp(pph)}</td>
+      <td class="num"><b>${fmtRp(net)}</b></td>
+      <td class="num" style="color:#15803d;">${debet ? fmtRp(debet) : '-'}</td>
+      <td class="num" style="color:#b91c1c;">${kredit ? fmtRp(kredit) : '-'}</td>
+      <td class="num"><b>${fmtRp(runningBal)}</b></td>
+      <td class="num">${sisa > 1 ? '<span class="badge bg-sisa">' + fmtRp(sisa) + '</span>' : '<span class="badge bg-lunas">Lunas</span>'}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn btn-warning btn-sm" onclick="editTx(${idx})">✏️ Edit</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteTx(${idx})">🗑️</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('rowCount').textContent = visibleCount;
+  updateDatalist('listProyek', projects);
+  updateDatalist('listPihak', parties);
+  updateDatalist('listPos', poses);
+  renderDashboard();
+}
+
+function updateDatalist(id, setObj) {
+  const dl = document.getElementById(id);
+  dl.innerHTML = Array.from(setObj).sort().map(v => `<option value="${v}">`).join('');
+}
+
+function renderDashboard() {
+  let totMasuk = 0, totKeluar = 0, totNet = 0, totSisa = 0;
+  const byBank = {}, byProj = {}, byParty = {};
+
+  transactions.forEach(tx => {
+    const bank = tx.bank || 'Bank BSI';
+    const proj = tx.proyek || 'TANPA PROYEK';
+    const party = tx.pihak || 'LAINNYA';
+    const debet = parseNum(tx.debet);
+    const kredit = parseNum(tx.kredit);
+    const dpp = parseNum(tx.dpp);
+    const net = dpp > 0 ? (dpp + parseNum(tx.ppn) - parseNum(tx.pph)) : parseNum(tx.net);
+    const paid = debet > 0 ? debet : kredit;
+    const sisa = net > 0 ? Math.max(0, net - paid) : 0;
+
+    totMasuk += debet;
+    totKeluar += kredit;
+    totNet += net;
+    totSisa += sisa;
+
+    if (!byBank[bank]) byBank[bank] = { m: 0, k: 0 };
+    byBank[bank].m += debet; byBank[bank].k += kredit;
+
+    if (!byProj[proj]) byProj[proj] = { m: 0, k: 0 };
+    byProj[proj].m += debet; byProj[proj].k += kredit;
+
+    if (!byParty[party]) byParty[party] = { net: 0, m: 0, k: 0, sisa: 0 };
+    byParty[party].net += net; byParty[party].m += debet; byParty[party].k += kredit; byParty[party].sisa += sisa;
+  });
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi blue"><div class="kpi-title">Total Saldo Kas & Bank</div><div class="kpi-val">Rp ${fmtRp(totMasuk - totKeluar)}</div></div>
+    <div class="kpi green"><div class="kpi-title">Total Uang Masuk (Debet)</div><div class="kpi-val">Rp ${fmtRp(totMasuk)}</div></div>
+    <div class="kpi red"><div class="kpi-title">Total Uang Keluar (Kredit)</div><div class="kpi-val">Rp ${fmtRp(totKeluar)}</div></div>
+    <div class="kpi amber"><div class="kpi-title">Total Sisa Tagihan/Hutang</div><div class="kpi-val">Rp ${fmtRp(totSisa)}</div></div>
+  `;
+
+  document.getElementById('bankSummaryBody').innerHTML = Object.entries(byBank).map(([k, v]) =>
+    `<tr><td><b>${k}</b></td><td class="num">${fmtRp(v.m)}</td><td class="num">${fmtRp(v.k)}</td><td class="num"><b>${fmtRp(v.m - v.k)}</b></td></tr>`
+  ).join('');
+
+  document.getElementById('projectSummaryBody').innerHTML = Object.entries(byProj).map(([k, v]) =>
+    `<tr><td><b>${k}</b></td><td class="num">${fmtRp(v.m)}</td><td class="num">${fmtRp(v.k)}</td><td class="num"><b>${fmtRp(v.m - v.k)}</b></td></tr>`
+  ).join('');
+
+  document.getElementById('partySummaryBody').innerHTML = Object.entries(byParty).sort((a,b) => a[0].localeCompare(b[0])).map(([k, v]) =>
+    `<tr><td><b>${k}</b></td><td class="num">${fmtRp(v.net)}</td><td class="num">${fmtRp(v.m)}</td><td class="num">${fmtRp(v.k)}</td><td class="num">${fmtRp(v.sisa)}</td></tr>`
+  ).join('');
+}
+
+function updateFilterOptions() {
+  const mode = document.getElementById('filterMode').value;
+  const sel = document.getElementById('filterValue');
+  const set = new Set();
+  transactions.forEach(tx => {
+    if (mode === 'PO' && tx.no_po) set.add(tx.no_po);
+    if (mode === 'PROYEK' && tx.proyek) set.add(tx.proyek);
+    if (mode === 'PIHAK' && tx.pihak) set.add(tx.pihak);
+    if (mode === 'BANK' && tx.bank) set.add(tx.bank);
+  });
+  sel.innerHTML = '<option value="">-- Semua Item --</option>' + Array.from(set).sort().map(v => `<option value="${v}">${v}</option>`).join('');
+  renderFilterTable();
+}
+
+function renderFilterTable() {
+  const mode = document.getElementById('filterMode').value;
+  const val = document.getElementById('filterValue').value;
+  let sumDpp = 0, sumNet = 0, sumPaid = 0, sumSisa = 0;
+
+  const rows = transactions.filter(tx => {
+    const dpp = parseNum(tx.dpp);
+    const net = dpp > 0 ? (dpp + parseNum(tx.ppn) - parseNum(tx.pph)) : parseNum(tx.net);
+    const paid = parseNum(tx.debet) || parseNum(tx.kredit);
+    const sisa = net > 0 ? Math.max(0, net - paid) : 0;
+
+    if (mode === 'SISA') return sisa > 1;
+    if (!val || mode === 'ALL') return true;
+    if (mode === 'PO') return tx.no_po === val;
+    if (mode === 'PROYEK') return tx.proyek === val;
+    if (mode === 'PIHAK') return tx.pihak === val;
+    if (mode === 'BANK') return tx.bank === val;
+    return true;
+  });
+
+  document.getElementById('filterBody').innerHTML = rows.map(tx => {
+    const dpp = parseNum(tx.dpp);
+    const net = dpp > 0 ? (dpp + parseNum(tx.ppn) - parseNum(tx.pph)) : parseNum(tx.net);
+    const paid = parseNum(tx.debet) || parseNum(tx.kredit);
+    const sisa = net > 0 ? Math.max(0, net - paid) : 0;
+    sumDpp += dpp; sumNet += net; sumPaid += paid; sumSisa += sisa;
+    return `<tr>
+      <td>${getRefDate(tx)}</td><td>${tx.proyek || '-'}</td><td>${tx.pihak || '-'}</td>
+      <td>${tx.no_po || '-'}</td><td>${tx.no_inv || '-'}</td><td>${tx.uraian || '-'}</td>
+      <td class="num">${fmtRp(dpp)}</td><td class="num">${fmtRp(net)}</td><td class="num">${fmtRp(paid)}</td><td class="num">${fmtRp(sisa)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('filterKpi').innerHTML = `
+    <div class="kpi blue"><div class="kpi-title">Jumlah Transaksi</div><div class="kpi-val">${rows.length} Baris</div></div>
+    <div class="kpi"><div class="kpi-title">Total DPP</div><div class="kpi-val">Rp ${fmtRp(sumDpp)}</div></div>
+    <div class="kpi green"><div class="kpi-title">Total Net Tagihan</div><div class="kpi-val">Rp ${fmtRp(sumNet)}</div></div>
+    <div class="kpi amber"><div class="kpi-title">Sisa Belum Lunas</div><div class="kpi-val">Rp ${fmtRp(sumSisa)}</div></div>
+  `;
+}
+
+function populatePrintDocs() {
+  const type = document.getElementById('printType').value;
+  const sel = document.getElementById('printDocNo');
+  const set = new Set();
+  transactions.forEach(tx => {
+    if (type === 'PENGAJUAN' && tx.no_peng && tx.no_peng !== 'Cash In' && tx.no_peng !== 'BANK 2025' && tx.no_peng !== 'SETOR MODAL') {
+      set.add(tx.no_peng);
+    } else if ((type === 'INVOICE' || type === 'KUITANSI') && tx.no_inv) {
+      set.add(tx.no_inv);
+    }
+  });
+  sel.innerHTML = Array.from(set).map(v => `<option value="${v}">${v}</option>`).join('');
+  renderPrintPreview();
+}
+
+function renderPrintPreview() {
+  const type = document.getElementById('printType').value;
+  const docNo = document.getElementById('printDocNo').value;
+  const area = document.getElementById('printArea');
+  if (!docNo) {
+    area.innerHTML = '<p style="color:#64748b;">Belum ada nomor dokumen yang dipilih.</p>';
+    return;
+  }
+
+  const items = transactions.filter(tx => type === 'PENGAJUAN' ? tx.no_peng === docNo : tx.no_inv === docNo);
+  if (!items.length) return;
+  const first = items[0];
+
+  if (type === 'PENGAJUAN') {
+    let total = 0;
+    const rowsHtml = items.map((it, i) => {
+      const amt = parseNum(it.kredit) || parseNum(it.net) || parseNum(it.dpp);
+      total += amt;
+      return `<tr><td style="text-align:center;">${i+1}</td><td>${it.uraian}</td><td class="num">Rp ${fmtRp(amt)}</td></tr>`;
+    }).join('');
+    area.innerHTML = `
+      <div class="print-header">
+        <div><h2 style="margin:0;">PT SINAR BUDI RAHAYU</h2><small>FORMULIR PENGAJUAN DANA PROYEK / OPERASIONAL</small></div>
+        <div style="text-align:right;"><b>No: ${docNo}</b><br><small>Tanggal: ${first.tgl_peng || getRefDate(first)}</small></div>
+      </div>
+      <p><b>Proyek:</b> ${first.proyek || '-'} &nbsp;|&nbsp; <b>Penerima / PIC:</b> ${first.pihak || '-'} &nbsp;|&nbsp; <b>Sumber Dana:</b> ${first.bank || 'Bank BSI'}</p>
+      <table class="print-table">
+        <thead><tr><th style="width:40px;">No</th><th>Uraian / Keperluan Pengajuan (Lampiran Terlampir)</th><th class="num" style="width:160px;">Jumlah Dana</th></tr></thead>
+        <tbody>${rowsHtml}<tr><td colspan="2" style="text-align:right;"><b>TOTAL PENGAJUAN DANA</b></td><td class="num"><b>Rp ${fmtRp(total)}</b></td></tr></tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; margin-top:45px; text-align:center;">
+        <div>Diajukan Oleh,<br><br><br><br>( ${first.pihak || 'Admin / PIC'} )</div>
+        <div>Diperiksa Finance,<br><br><br><br>( Finance SBR )</div>
+        <div>Disetujui Direktur,<br><br><br><br>( Direktur PT SBR )</div>
+      </div>
+    `;
+  } else if (type === 'INVOICE') {
+    let subDpp = 0, sumPpn = 0, sumPph = 0;
+    const rowsHtml = items.map((it, i) => {
+      const dpp = parseNum(it.dpp) || parseNum(it.debet);
+      subDpp += dpp; sumPpn += parseNum(it.ppn); sumPph += parseNum(it.pph);
+      return `<tr><td style="text-align:center;">${i+1}</td><td>${it.uraian}</td><td style="text-align:center;">1</td><td style="text-align:center;">Ls</td><td class="num">Rp ${fmtRp(dpp)}</td><td class="num">Rp ${fmtRp(dpp)}</td></tr>`;
+    }).join('');
+    const grandNet = subDpp + sumPpn - sumPph;
+    area.innerHTML = `
+      <div class="print-header">
+        <div><h2 style="margin:0;">PT SINAR BUDI RAHAYU</h2><small>INVOICE PENAGIHAN</small></div>
+        <div style="text-align:right;"><b>No. Invoice: ${docNo}</b><br><small>Tanggal: ${first.tgl_inv || getRefDate(first)}</small><br><small>No. PO: ${first.no_po || '-'}</small></div>
+      </div>
+      <p><b>Kepada Yth:</b><br><b>${first.pihak || '-'}</b><br>Proyek: ${first.proyek || '-'}</p>
+      <table class="print-table">
+        <thead><tr><th>No</th><th>Uraian Pekerjaan / Item</th><th>Qty</th><th>Satuan</th><th class="num">Harga Satuan</th><th class="num">Total Harga</th></tr></thead>
+        <tbody>
+          ${rowsHtml}
+          <tr><td colspan="5" style="text-align:right;">Subtotal DPP</td><td class="num">Rp ${fmtRp(subDpp)}</td></tr>
+          <tr><td colspan="5" style="text-align:right;">PPN</td><td class="num">Rp ${fmtRp(sumPpn)}</td></tr>
+          <tr><td colspan="5" style="text-align:right;">Potongan PPh</td><td class="num">(Rp ${fmtRp(sumPph)})</td></tr>
+          <tr><td colspan="5" style="text-align:right;"><b>TOTAL TAGIHAN NET</b></td><td class="num"><b>Rp ${fmtRp(grandNet)}</b></td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; margin-top:35px;">
+        <div><b>Pembayaran Transfer ke:</b><br>Bank Syariah Indonesia (BSI)<br>A/N PT Sinar Budi Rahayu</div>
+        <div style="text-align:center;">Hormat Kami,<br><b>PT SINAR BUDI RAHAYU</b><br><br><br><br>( Direktur Utama )</div>
+      </div>
+    `;
+  } else {
+    let totalNet = 0;
+    items.forEach(it => {
+      const dpp = parseNum(it.dpp);
+      totalNet += dpp > 0 ? (dpp + parseNum(it.ppn) - parseNum(it.pph)) : (parseNum(it.debet) || parseNum(it.kredit));
+    });
+    area.innerHTML = `
+      <div class="print-header">
+        <div><h2 style="margin:0;">PT SINAR BUDI RAHAYU</h2><small>KUITANSI PEMBAYARAN RESMI</small></div>
+        <div style="text-align:right;"><b>No. Kuitansi: KWT-${docNo}</b><br><small>Tanggal: ${first.tgl_real || first.tgl_inv || getRefDate(first)}</small></div>
+      </div>
+      <table class="print-table">
+        <tr><td style="width:180px;"><b>Sudah Terima Dari</b></td><td>${first.pihak || '-'}</td></tr>
+        <tr><td><b>Uang Sejumlah</b></td><td><b>Rp ${fmtRp(totalNet)}</b></td></tr>
+        <tr><td><b>Untuk Pembayaran</b></td><td>${items.map(i => i.uraian).join('; ')} (Ref: ${docNo})</td></tr>
+      </table>
+      <div style="display:flex; justify-content:flex-end; margin-top:40px; text-align:center;">
+        <div>Bandung, ${first.tgl_real || first.tgl_inv || getRefDate(first)}<br><br><small>[ Materai Rp 10.000 ]</small><br><br><b>PT SINAR BUDI RAHAYU</b></div>
+      </div>
+    `;
+  }
+}
+
+function triggerImport() {
+  const inp = document.getElementById('csvFileInput');
+  inp.value = '';
+  inp.click();
+}
+
+function parseCSVRows(text, sep) {
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === '"') {
+      if (inQuotes && next === '"') { cell += '"'; i++; }
+      else { inQuotes = !inQuotes; }
+    } else if (ch === sep && !inQuotes) {
+      row.push(cell); cell = '';
+    } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+      if (ch === '\r') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell); rows.push(row);
+  }
+  return rows;
+}
+
+function handleImportFile(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let raw = e.target.result.replace(/^\uFEFF/, '');
+      const firstLine = raw.split(/\r?\n/)[0] || '';
+      let sep = ';';
+      if ((firstLine.match(/;/g) || []).length < 3) {
+        sep = (firstLine.match(/\t/g) || []).length >= 3 ? '\t' : ',';
+      }
+      const rows = parseCSVRows(raw, sep);
+      if (rows.length < 2) {
+        showAlert('File CSV kosong atau format tidak terbaca.', 'error');
+        return;
+      }
+
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      const is20Col = headers.includes('pusat_biaya2') || headers.includes('nilai_invoice');
+      const imported = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 5) continue;
+        let obj;
+        if (is20Col) {
+          obj = {
+            tgl_tx: normalizeDate(r[0] || r[3] || r[1] || r[2]),
+            tgl_real: normalizeDate(r[0]),
+            tgl_peng: normalizeDate(r[1]),
+            tgl_po: normalizeDate(r[2]),
+            tgl_inv: normalizeDate(r[3]),
+            no_peng: (r[4] || '').trim(),
+            no_po: (r[5] || '').trim(),
+            no_inv: (r[6] || '').trim(),
+            segmen: (r[7] || 'PROYEK').trim(),
+            proyek: (r[8] || '').trim(),
+            pos: (r[9] || '').trim(),
+            pihak: (r[10] || '').trim(),
+            uraian: (r[11] || '').trim(),
+            bank: (r[12] || 'Bank BSI').trim(),
+            dpp: parseNum(r[14]),
+            ppn: parseNum(r[15]),
+            pph: parseNum(r[16]),
+            net: parseNum(r[13]) || (parseNum(r[14]) + parseNum(r[15]) - parseNum(r[16])),
+            debet: parseNum(r[18]),
+            kredit: parseNum(r[19])
+          };
+        } else {
+          obj = {
+            tgl_tx: normalizeDate(r[1] || r[2]),
+            tgl_real: normalizeDate(r[2]),
+            bank: (r[3] || 'Bank BSI').trim(),
+            segmen: (r[4] || 'PROYEK').trim(),
+            proyek: (r[5] || '').trim(),
+            pos: (r[6] || '').trim(),
+            pihak: (r[7] || '').trim(),
+            no_peng: (r[8] || '').trim(),
+            tgl_peng: normalizeDate(r[9]),
+            no_po: (r[10] || '').trim(),
+            tgl_po: normalizeDate(r[11]),
+            no_inv: (r[12] || '').trim(),
+            tgl_inv: normalizeDate(r[13]),
+            uraian: (r[14] || '').trim(),
+            dpp: parseNum(r[15]),
+            ppn: parseNum(r[16]),
+            pph: parseNum(r[17]),
+            net: parseNum(r[18]) || (parseNum(r[15]) + parseNum(r[16]) - parseNum(r[17])),
+            debet: parseNum(r[19]),
+            kredit: parseNum(r[20])
+          };
+        }
+
+        if (!obj.uraian && !obj.proyek && !obj.pihak && obj.dpp === 0 && obj.debet === 0 && obj.kredit === 0) {
+          continue;
+        }
+        imported.push(obj);
+      }
+
+      if (!imported.length) {
+        showAlert('Tidak ada baris data valid di dalam file CSV.', 'error');
+        return;
+      }
+
+      const replaceAll = confirm('Ditemukan ' + imported.length + ' baris transaksi valid.\n\nKlik OK untuk MENGGANTI seluruh data lama di web.\nKlik Cancel untuk MENAMBAHKAN di bawah data yang sudah ada.');
+      if (replaceAll) {
+        transactions = imported;
+      } else {
+        transactions = transactions.concat(imported);
+      }
+      showAlert('Berhasil mengimpor ' + imported.length + ' baris transaksi!', 'success');
+      syncServer();
+    } catch (err) {
+      showAlert('Gagal memproses CSV: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+async function exportCSV() {
+  const headers = ['No','Tgl_Tx','Tgl_Real','Bank','Segmen','Proyek','Pos','Pihak','No_Pengajuan','Tgl_Peng','No_PO','Tgl_PO','No_Inv','Tgl_Inv','Uraian','DPP','PPN','PPh','Net_Tagihan','Debet','Kredit','Sisa_Real'];
+  const lines = [headers.join(';')];
+
+  transactions.forEach((tx, idx) => {
+    const dpp = parseNum(tx.dpp);
+    const ppn = parseNum(tx.ppn);
+    const pph = parseNum(tx.pph);
+    const net = dpp > 0 ? (dpp + ppn - pph) : parseNum(tx.net);
+    const debet = parseNum(tx.debet);
+    const kredit = parseNum(tx.kredit);
+    const paid = debet > 0 ? debet : kredit;
+    const sisa = net > 0 ? Math.max(0, net - paid) : 0;
+
+    const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+    const row = [
+      idx + 1,
+      getRefDate(tx),
+      tx.tgl_real || '',
+      tx.bank || 'Bank BSI',
+      tx.segmen || 'PROYEK',
+      tx.proyek || '',
+      tx.pos || '',
+      tx.pihak || '',
+      tx.no_peng || '',
+      tx.tgl_peng || '',
+      tx.no_po || '',
+      tx.tgl_po || '',
+      tx.no_inv || '',
+      tx.tgl_inv || '',
+      esc(tx.uraian),
+      dpp, ppn, pph, net, debet, kredit, sisa
+    ];
+    lines.push(row.join(';'));
+  });
+
+  const csvText = '\uFEFF' + lines.join('\r\n');
+  const fileName = 'Export_Jurnal_SBR_' + new Date().toISOString().slice(0, 10) + '.csv';
+
+  try {
+    const res = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: fileName, content: csvText })
+    });
+    if (res.ok) {
+      showAlert('Berhasil Export! File disimpan di folder Web_Pembukuan_SBR: ' + fileName, 'success');
+    }
+  } catch (e) {}
+
+  try {
+    const link = document.createElement('a');
+    link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvText);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (e) {}
+}
+
+window.addEventListener('DOMContentLoaded', () => loadData(false));
+</script>
+</body>
+</html>

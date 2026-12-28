@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontrol Invoice & Outstanding - PT Lindu Putra Utama</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+    
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 19px; letter-spacing: 0.3px; }
+    .topbar .sub { font-size: 12px; color: #bae6fd; margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    
+    .btn {
+      border: none; border-radius: 6px; padding: 8px 13px; cursor: pointer;
+      font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+
+    /* Tabs */
+    .nav-tabs {
+      background: #fff; padding: 0 24px; border-bottom: 2px solid var(--border);
+      display: flex; gap: 6px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 12px 18px; border: none; background: transparent; cursor: pointer;
+      font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent;
+      margin-bottom: -2px; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .container { max-width: 1480px; margin: 18px auto; padding: 0 18px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Cards KPI */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card); border-radius: 8px; padding: 14px 16px;
+      border-left: 4px solid var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .kpi-card.green { border-left-color: var(--success); }
+    .kpi-card.red { border-left-color: var(--danger); }
+    .kpi-card.orange { border-left-color: var(--warning); }
+    .kpi-title { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 18px; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .kpi-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--card); border-radius: 8px; padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 18px;
+    }
+    .panel h3 { margin: 0 0 12px 0; font-size: 15px; color: var(--primary-dark); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; max-height: 620px; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; position: sticky; top: 0; z-index: 2; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover { background: #f1f5f9; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+
+    /* Badges */
+    .badge { padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; display: inline-block; }
+    .b-cust { background: #dbeafe; color: #1e40af; }
+    .b-vend { background: #fef3c7; color: #92400e; }
+    .b-asur { background: #f3e8ff; color: #6b21a8; }
+    .b-lunas { background: #dcfce7; color: #166534; }
+    .b-sisa { background: #fee2e2; color: #991b1b; }
+    .b-belum { background: #ffedd5; color: #9a3412; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11px; font-weight: 700; color: #475569; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+    .termin-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px;
+      padding: 12px; margin-top: 12px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px;
+      background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;
+    }
+
+    @media print {
+      .topbar, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .panel { box-shadow: none; padding: 0; }
+      .table-wrap { max-height: none; overflow: visible; border: none; }
+    }
+  #printArea table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+#printArea th, #printArea td { border: none; border-bottom: 1px solid #cbd5e1; padding: 8px 10px; }
+#printArea th { background: #f8fafc; color: #334155; border-bottom: 2px solid #94a3b8; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>PT LINDU PUTRA UTAMA — Kontrol Invoice &amp; Outstanding</h1>
+    <div class="sub" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="statusServer">Menghubungkan ke server lokal...</span>
+      <span style="opacity:0.5">|</span>
+      <span style="color:#ffffff;font-weight:600">By Erry - 2027</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-light" onclick="loadData()">🔄 Refresh Data</button>
+    <label class="btn btn-warning" style="margin:0;">
+      📂 Import CSV LPU
+      <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleImportCSV(event)" />
+    </label>
+    <button class="btn btn-success" onclick="exportCSV()">📥 Export Excel (CSV)</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('tab-dash', this)">📊 Dashboard & Rekap</button>
+  <button class="tab-btn" onclick="switchTab('tab-input', this)">➕ Input & Buku Kontrol Invoice</button>
+  <button class="tab-btn" onclick="switchTab('tab-filter', this)">🔍 Filter Proyek / Pihak / Outstanding</button>
+  <button class="tab-btn" onclick="switchTab('tab-cetak', this)">🖨 Cetak Laporan Monitoring</button>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: DASHBOARD -->
+  <div id="tab-dash" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Tagihan Customer (Net)</div>
+        <div class="kpi-value" id="kpiCustTagihan">Rp 0</div>
+        <div class="kpi-note" id="kpiCustBayar">Terbayar: Rp 0</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-title">Sisa Piutang Customer (Outstanding)</div>
+        <div class="kpi-value" id="kpiCustSisa">Rp 0</div>
+        <div class="kpi-note">Tagihan ke Client yang belum cair</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-title">Total Tagihan Vendor & Asuransi</div>
+        <div class="kpi-value" id="kpiVendTagihan">Rp 0</div>
+        <div class="kpi-note" id="kpiVendBayar">Terbayar: Rp 0</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-title">Sisa Hutang Vendor / Asuransi</div>
+        <div class="kpi-value" id="kpiVendSisa">Rp 0</div>
+        <div class="kpi-note">Kewajiban LPU yang belum dibayar</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Tagihan Belum Invoice (Customer)</div>
+        <div class="kpi-value" id="kpiBelumInv">Rp 0</div>
+        <div class="kpi-note" id="kpiCountRow">Total Baris Data: 0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Rekap Per Customer / Vendor / Asuransi</h3>
+        <div class="table-wrap" style="max-height:480px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Pihak</th>
+                <th>Type</th>
+                <th class="num">Total Tagihan Net</th>
+                <th class="num">Total Pembayaran</th>
+                <th class="num">Kekurangan / Sisa</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapPihak"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Rekap Per Kode Proyek</h3>
+        <div class="table-wrap" style="max-height:480px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Proyek</th>
+                <th>Type</th>
+                <th class="num">Total Tagihan Net</th>
+                <th class="num">Total Pembayaran</th>
+                <th class="num">Kekurangan / Sisa</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapProyek"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: INPUT & BUKU KONTROL -->
+  <div id="tab-input" class="tab-content">
+    <div class="panel">
+      <h3 id="formTitle">Tambah / Edit Data Kontrol Invoice</h3>
+      <input type="hidden" id="editIndex" value="-1" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Customer / Vendor *</label>
+          <input type="text" id="fNama" list="listNama" placeholder="Contoh: PT. SINAR BUDI RAHAYU" />
+          <datalist id="listNama"></datalist>
+        </div>
+        <div class="form-group">
+          <label>TYPE *</label>
+          <select id="fType">
+            <option value="CUSTOMER">CUSTOMER (Piutang Masuk)</option>
+            <option value="VENDOR">VENDOR (Hutang Keluar)</option>
+            <option value="ASURANSI">ASURANSI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kode Proyek *</label>
+          <input type="text" id="fProyek" list="listProyek" placeholder="Contoh: TOPO DELIVERY / TOPO SLA" />
+          <datalist id="listProyek"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Jenis Dokumen *</label>
+          <select id="fJenis">
+            <option value="Invoice">Invoice</option>
+            <option value="Belum Invoice">Belum Invoice</option>
+            <option value="Pembayaran">Pembayaran (Log)</option>
+            <option value="Dana Talang">Dana Talang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tgl PO / Kontrak</label>
+          <input type="text" id="fTglPo" placeholder="Contoh: 22 November 2025" />
+        </div>
+        <div class="form-group">
+          <label>No. PO / Kontrak</label>
+          <input type="text" id="fNoPo" placeholder="Contoh: 040/PO-LPU-SBR-RB/IX/2025" />
+        </div>
+        <div class="form-group">
+          <label>Nilai PO (Rp)</label>
+          <input type="number" id="fNilaiPo" value="0" />
+        </div>
+        <div class="form-group">
+          <label>Tgl Invoice</label>
+          <input type="text" id="fTglInv" placeholder="Contoh: 22 November 2025" />
+        </div>
+        <div class="form-group">
+          <label>No. Invoice</label>
+          <input type="text" id="fNoInv" placeholder="Contoh: 001/INV/SBRT/XI/2025" />
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Keterangan Pekerjaan</label>
+          <input type="text" id="fKet" placeholder="Uraian tagihan / periode pekerjaan..." />
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:12px;">
+        <div class="form-group">
+          <label>DPP (Rp)</label>
+          <input type="number" id="fDpp" value="0" oninput="hitungNet()" />
+        </div>
+        <div class="form-group">
+          <label>PPN (Rp) <a href="javascript:void(0)" onclick="setPPN(0.11)">[11%]</a> <a href="javascript:void(0)" onclick="setPPN(0)">[0%]</a></label>
+          <input type="number" id="fPpn" value="0" oninput="hitungNet()" />
+        </div>
+        <div class="form-group">
+          <label>PPh (Rp) <a href="javascript:void(0)" onclick="setPPh(0.02)">[2%]</a> <a href="javascript:void(0)" onclick="setPPh(0.04)">[4%]</a> <a href="javascript:void(0)" onclick="setPPh(0)">[0%]</a></label>
+          <input type="number" id="fPph" value="0" oninput="hitungNet()" />
+        </div>
+        <div class="form-group">
+          <label>Invoice Bruto (DPP + PPN)</label>
+          <input type="number" id="fInvBruto" value="0" readonly style="background:#f1f5f9;" />
+        </div>
+        <div class="form-group">
+          <label>Nilai Tagihan Net Harus Dibayar (Rp)</label>
+          <input type="number" id="fNet" value="0" style="font-weight:bold; background:#eff6ff;" />
+        </div>
+      </div>
+
+      <div class="termin-box">
+        <strong style="font-size:12px; color:var(--primary-dark);">Rincian Realisasi Pembayaran (Termin 1 s.d. 4)</strong>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="form-group"><label>Tgl Bayar 1</label><input type="text" id="fTglB1" placeholder="dd Bulan yyyy" /></div>
+          <div class="form-group"><label>Pembayaran 1 (Rp)</label><input type="number" id="fBayar1" value="0" /></div>
+          <div class="form-group"><label>Tgl Bayar 2</label><input type="text" id="fTglB2" /></div>
+          <div class="form-group"><label>Pembayaran 2 (Rp)</label><input type="number" id="fBayar2" value="0" /></div>
+          <div class="form-group"><label>Tgl Bayar 3</label><input type="text" id="fTglB3" /></div>
+          <div class="form-group"><label>Pembayaran 3 (Rp)</label><input type="number" id="fBayar3" value="0" /></div>
+          <div class="form-group"><label>Tgl Bayar 4</label><input type="text" id="fTglB4" /></div>
+          <div class="form-group"><label>Pembayaran 4 (Rp)</label><input type="number" id="fBayar4" value="0" /></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="simpanTransaksi()">💾 Simpan Data</button>
+        <button class="btn btn-light" style="border:1px solid #cbd5e1;" onclick="resetForm()">✖ Batal / Reset Form</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Daftar Kontrol Invoice (<span id="countMain">0</span> Baris)</h3>
+      <div class="filter-bar">
+        <div class="form-group" style="min-width:220px;">
+          <label>Cari Cepat (Nama / No Inv / PO / Ket)</label>
+          <input type="text" id="searchMain" placeholder="Ketik kata kunci..." oninput="renderMainTable()" />
+        </div>
+        <div class="form-group">
+          <label>Filter Jenis</label>
+          <select id="filterJenisMain" onchange="renderMainTable()">
+            <option value="INVOICE_ONLY">Hanya Invoice & Belum Invoice (Default)</option>
+            <option value="ALL">Semua Baris (Termasuk Log Pembayaran)</option>
+            <option value="OUTSTANDING">Hanya Yang Belum Lunas (Ada Sisa)</option>
+            <option value="BELUM_INV">Hanya Belum Invoice</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Pihak</th>
+              <th>Type</th>
+              <th>Kode Proyek</th>
+              <th>Jenis</th>
+              <th>No. PO / Kontrak</th>
+              <th>Tgl & No. Invoice</th>
+              <th>Keterangan</th>
+              <th class="num">DPP</th>
+              <th class="num">PPN</th>
+              <th class="num">PPh</th>
+              <th class="num">Tagihan Net</th>
+              <th class="num">Total Dibayar</th>
+              <th class="num">Sisa / Kekurangan</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMain"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: FILTER DINAMIS -->
+  <div id="tab-filter" class="tab-content">
+    <div class="panel">
+      <h3>Filter Kontrol PO, Proyek & Pihak Terkait</h3>
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>1. Type Pihak</label>
+          <select id="fltType" onchange="updateFilterDropdowns(); renderFilterTable();">
+            <option value="">-- Semua Type --</option>
+            <option value="CUSTOMER">CUSTOMER</option>
+            <option value="VENDOR">VENDOR</option>
+            <option value="ASURANSI">ASURANSI</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:220px;">
+          <label>2. Nama Customer / Vendor</label>
+          <select id="fltNama" onchange="renderFilterTable()">
+            <option value="">-- Semua Nama --</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:180px;">
+          <label>3. Kode Proyek</label>
+          <select id="fltProyek" onchange="renderFilterTable()">
+            <option value="">-- Semua Proyek --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>4. Status Tagihan</label>
+          <select id="fltStatus" onchange="renderFilterTable()">
+            <option value="ALL">Semua Invoice & Belum Invoice</option>
+            <option value="OUTSTANDING">Belum Lunas (Masih Ada Sisa)</option>
+            <option value="LUNAS">Sudah Lunas</option>
+            <option value="BELUM_INV">Belum Invoice</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Jumlah Invoice Terfilter</div>
+          <div class="kpi-value" id="fltCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Total Nilai Tagihan Net</div>
+          <div class="kpi-value" id="fltSumTagihan">Rp 0</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-title">Total Terbayar</div>
+          <div class="kpi-value" id="fltSumBayar">Rp 0</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-title">Total Sisa / Kekurangan</div>
+          <div class="kpi-value" id="fltSumSisa">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Pihak</th>
+              <th>Type</th>
+              <th>Proyek</th>
+              <th>No. PO / Kontrak</th>
+              <th>Tgl Inv</th>
+              <th>No. Invoice</th>
+              <th>Keterangan</th>
+              <th class="num">Tagihan Net</th>
+              <th class="num">Terbayar (T1-T4)</th>
+              <th class="num">Sisa / Kekurangan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyFilter"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CETAK LAPORAN -->
+  <div id="tab-cetak" class="tab-content">
+    <div class="panel no-print">
+      <h3>Pengaturan Cetak Laporan Monitoring Outstanding</h3>
+      <div class="filter-bar">
+        <div class="form-group" style="min-width:240px;">
+          <label>Pilih Pihak (Customer / Vendor)</label>
+          <select id="prnNama" onchange="renderPrintArea()">
+            <option value="">-- Semua Pihak --</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:200px;">
+          <label>Pilih Kode Proyek</label>
+          <select id="prnProyek" onchange="renderPrintArea()">
+            <option value="">-- Semua Proyek --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tampilkan</label>
+          <select id="prnStatus" onchange="renderPrintArea()">
+            <option value="OUTSTANDING">Hanya yang Belum Lunas / Belum Invoice</option>
+            <option value="ALL">Semua Tagihan</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
+      </div>
+    </div>
+
+    <div class="panel" id="printArea">
+      <div style="border-bottom:2px solid #0f4c81; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="margin:0; color:#0f4c81;">PT. LINDU PUTRA UTAMA</h2>
+          <div style="font-size:12px; color:#475569;">Laporan Kontrol Invoice, Pembayaran & Outstanding Proyek</div>
+        </div>
+        <div style="text-align:right; font-size:11px; color:#475569;">
+          <div>Tanggal Cetak: <strong id="prnTanggal"></strong></div>
+          <div>Filter: <strong id="prnSubjudul">Semua Data</strong></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Pihak</th>
+            <th>Proyek</th>
+            <th>No. PO / Kontrak</th>
+            <th>Tgl & No. Invoice</th>
+            <th>Keterangan</th>
+            <th class="num">Tagihan Net</th>
+            <th class="num">Terbayar</th>
+            <th class="num">Sisa / Kekurangan</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyPrint"></tbody>
+        <tfoot>
+          <tr style="background:#f1f5f9; font-weight:bold;">
+            <td colspan="6" style="text-align:right;">TOTAL :</td>
+            <td class="num" id="prnTotTagihan">Rp 0</td>
+            <td class="num" id="prnTotBayar">Rp 0</td>
+            <td class="num" id="prnTotSisa">Rp 0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let db = [];
+
+  function fmtRp(n) {
+    const val = Math.round(Number(n) || 0);
+    return (val < 0 ? "-Rp " : "Rp ") + Math.abs(val).toLocaleString("id-ID");
+  }
+
+  function fmtNum(n) {
+    const val = Math.round(Number(n) || 0);
+    if (val === 0) return "-";
+    return val.toLocaleString("id-ID");
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch('/api/data');
+      db = await res.json();
+      document.getElementById('statusServer').textContent = `Terhubung ke Server Lokal • ${db.length} baris transaksi`;
+      refreshAll();
+    } catch (e) {
+      document.getElementById('statusServer').textContent = "Mode Offline (Gagal terhubung ke server_lpu.ps1)";
+    }
+  }
+
+  async function saveData() {
+    try {
+      await fetch('/api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(db)
+      });
+      document.getElementById('statusServer').textContent = `Tersimpan otomatis • ${db.length} baris transaksi`;
+      refreshAll();
+    } catch (e) {
+      alert("Gagal menyimpan ke server lokal!");
+    }
+  }
+
+  function parseIndoNum(str) {
+    if (!str) return 0;
+    let s = String(str).trim();
+    if (s === "-" || s === "" || s === "#N/A") return 0;
+    let neg = false;
+    if (s.startsWith("(") && s.endsWith(")")) {
+      neg = true;
+      s = s.slice(1, -1);
+    }
+    s = s.replace(/\./g, "").replace(/,/g, ".").replace(/[^0-9.-]/g, "");
+    let num = parseFloat(s) || 0;
+    return neg ? -num : num;
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let curRow = [];
+    let curVal = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (ch === '"') {
+        if (inQuotes && next === '"') {
+          curVal += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ';' && !inQuotes) {
+        curRow.push(curVal.trim());
+        curVal = '';
+      } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        curRow.push(curVal.trim());
+        rows.push(curRow);
+        curRow = [];
+        curVal = '';
+      } else {
+        curVal += ch;
+      }
+    }
+    if (curVal.length > 0 || curRow.length > 0) {
+      curRow.push(curVal.trim());
+      rows.push(curRow);
+    }
+    return rows;
+  }
+
+  function handleImportCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const rows = parseCSV(e.target.result);
+      let startIdx = -1;
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i][0] === "Nama" && rows[i][1] === "TYPE") {
+          startIdx = i + 1;
+          break;
+        }
+      }
+      if (startIdx === -1) {
+        alert("Format header 'Nama;TYPE;KODE PROYEK...' tidak ditemukan di file CSV.");
+        return;
+      }
+
+      const imported = [];
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        const nama = (r[0] || "").trim();
+        const type = (r[1] || "").trim().toUpperCase();
+        if (!nama || !type) continue;
+
+        const proyek = (r[2] || "").trim();
+        const tgl_po = (r[3] || "").trim();
+        const no_po = (r[4] || "").trim();
+        const nilai_po = parseIndoNum(r[5]);
+        const jenis = (r[6] || "").trim();
+        const tgl_trans = (r[7] || "").trim();
+        const tagihan_col = parseIndoNum(r[8]);
+        const bayar_col = parseIndoNum(r[9]);
+        const tgl_inv = (r[10] || "").trim();
+        const no_inv = (r[11] || "").trim();
+        const ket = (r[12] || "").trim();
+        const inv_bruto = parseIndoNum(r[13]);
+        const dpp = parseIndoNum(r[14]);
+        const ppn = parseIndoNum(r[15]);
+        const pph = parseIndoNum(r[16]);
+        let net = parseIndoNum(r[17]);
+        if (net === 0 && tagihan_col > 0) net = tagihan_col;
+
+        const tgl_b1 = (r[19] || "").trim();
+        const bayar1 = parseIndoNum(r[20]);
+        const tgl_b2 = (r[21] || "").trim();
+        const bayar2 = parseIndoNum(r[22]);
+        const tgl_b3 = (r[23] || "").trim();
+        const bayar3 = parseIndoNum(r[24]);
+        const tgl_b4 = (r[25] || "").trim();
+        const bayar4 = parseIndoNum(r[26]);
+
+        imported.push({
+          nama, type, proyek, tgl_po, no_po, nilai_po, jenis, tgl_trans,
+          tgl_inv, no_inv, ket, inv_bruto, dpp, ppn, pph, net,
+          tgl_b1, bayar1, tgl_b2, bayar2, tgl_b3, bayar3, tgl_b4, bayar4,
+          bayar_log: bayar_col
+        });
+      }
+
+      if (imported.length > 0) {
+        if (confirm(`Ditemukan ${imported.length} baris data valid dari CSV LPU.\nKlik OK untuk mengganti database saat ini dengan data CSV tersebut.`)) {
+          db = imported;
+          await saveData();
+          alert(`Berhasil mengimpor ${db.length} transaksi!`);
+        }
+      } else {
+        alert("Tidak ada baris transaksi valid yang terbaca.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function getTotalBayar(item) {
+    if (item.jenis === "Pembayaran" || item.jenis === "Dana Talang") {
+      return Number(item.bayar_log) || 0;
+    }
+    return (Number(item.bayar1) || 0) + (Number(item.bayar2) || 0) + (Number(item.bayar3) || 0) + (Number(item.bayar4) || 0);
+  }
+
+  function getSisa(item) {
+    if (item.jenis === "Pembayaran" || item.jenis === "Dana Talang") return 0;
+    const net = Number(item.net) || 0;
+    const paid = getTotalBayar(item);
+    return net - paid;
+  }
+
+  function refreshAll() {
+    populateDatalists();
+    renderDashboard();
+    renderMainTable();
+    updateFilterDropdowns();
+    renderFilterTable();
+    renderPrintArea();
+  }
+
+  function populateDatalists() {
+    const namas = [...new Set(db.map(x => x.nama).filter(Boolean))].sort();
+    const proyeks = [...new Set(db.map(x => x.proyek).filter(Boolean))].sort();
+
+    document.getElementById('listNama').innerHTML = namas.map(n => `<option value="${n}">`).join('');
+    document.getElementById('listProyek').innerHTML = proyeks.map(p => `<option value="${p}">`).join('');
+
+    const prnNama = document.getElementById('prnNama');
+    const curPrnNama = prnNama.value;
+    prnNama.innerHTML = `<option value="">-- Semua Pihak --</option>` + namas.map(n => `<option value="${n}">${n}</option>`).join('');
+    prnNama.value = curPrnNama;
+
+    const prnProyek = document.getElementById('prnProyek');
+    const curPrnProyek = prnProyek.value;
+    prnProyek.innerHTML = `<option value="">-- Semua Proyek --</option>` + proyeks.map(p => `<option value="${p}">${p}</option>`).join('');
+    prnProyek.value = curPrnProyek;
+  }
+
+  function renderDashboard() {
+    let custTag = 0, custBay = 0, custSisa = 0;
+    let vendTag = 0, vendBay = 0, vendSisa = 0;
+    let belumInv = 0;
+
+    const mapPihak = {};
+    const mapProyek = {};
+
+    db.forEach(item => {
+      if (item.jenis === "Pembayaran" || item.jenis === "Dana Talang") return;
+      const net = Number(item.net) || 0;
+      const bayar = getTotalBayar(item);
+      const sisa = net - bayar;
+
+      if (item.jenis === "Belum Invoice" && item.type === "CUSTOMER") {
+        belumInv += net;
+      }
+
+      if (item.type === "CUSTOMER") {
+        custTag += net; custBay += bayar; custSisa += sisa;
+      } else {
+        vendTag += net; vendBay += bayar; vendSisa += sisa;
+      }
+
+      const keyP = `${item.nama}|||${item.type}`;
+      if (!mapPihak[keyP]) mapPihak[keyP] = { nama: item.nama, type: item.type, tag: 0, bay: 0, sisa: 0 };
+      mapPihak[keyP].tag += net;
+      mapPihak[keyP].bay += bayar;
+      mapPihak[keyP].sisa += sisa;
+
+      const keyPr = `${item.proyek || 'TANPA PROYEK'}|||${item.type}`;
+      if (!mapProyek[keyPr]) mapProyek[keyPr] = { proyek: item.proyek || 'TANPA PROYEK', type: item.type, tag: 0, bay: 0, sisa: 0 };
+      mapProyek[keyPr].tag += net;
+      mapProyek[keyPr].bay += bayar;
+      mapProyek[keyPr].sisa += sisa;
+    });
+
+    document.getElementById('kpiCustTagihan').textContent = fmtRp(custTag);
+    document.getElementById('kpiCustBayar').textContent = `Terbayar: ${fmtRp(custBay)}`;
+    document.getElementById('kpiCustSisa').textContent = fmtRp(custSisa);
+    document.getElementById('kpiVendTagihan').textContent = fmtRp(vendTag);
+    document.getElementById('kpiVendBayar').textContent = `Terbayar: ${fmtRp(vendBay)}`;
+    document.getElementById('kpiVendSisa').textContent = fmtRp(vendSisa);
+    document.getElementById('kpiBelumInv').textContent = fmtRp(belumInv);
+    document.getElementById('kpiCountRow').textContent = `Total Baris Database: ${db.length}`;
+
+    const badgeType = t => t === 'CUSTOMER' ? 'b-cust' : (t === 'ASURANSI' ? 'b-asur' : 'b-vend');
+
+    document.getElementById('tbodyRekapPihak').innerHTML = Object.values(mapPihak)
+      .sort((a, b) => Math.abs(b.sisa) - Math.abs(a.sisa))
+      .map(r => `
+        <tr>
+          <td><strong>${r.nama}</strong></td>
+          <td><span class="badge ${badgeType(r.type)}">${r.type}</span></td>
+          <td class="num">${fmtNum(r.tag)}</td>
+          <td class="num">${fmtNum(r.bay)}</td>
+          <td class="num" style="font-weight:bold; color:${Math.round(r.sisa) > 0 ? '#dc2626' : '#16a34a'}">${fmtNum(r.sisa)}</td>
+        </tr>
+      `).join('');
+
+    document.getElementById('tbodyRekapProyek').innerHTML = Object.values(mapProyek)
+      .sort((a, b) => Math.abs(b.sisa) - Math.abs(a.sisa))
+      .map(r => `
+        <tr>
+          <td><strong>${r.proyek}</strong></td>
+          <td><span class="badge ${badgeType(r.type)}">${r.type}</span></td>
+          <td class="num">${fmtNum(r.tag)}</td>
+          <td class="num">${fmtNum(r.bay)}</td>
+          <td class="num" style="font-weight:bold; color:${Math.round(r.sisa) > 0 ? '#dc2626' : '#16a34a'}">${fmtNum(r.sisa)}</td>
+        </tr>
+      `).join('');
+  }
+
+  function renderMainTable() {
+    const q = document.getElementById('searchMain').value.toLowerCase();
+    const mode = document.getElementById('filterJenisMain').value;
+
+    const filtered = db.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+      if (mode === "INVOICE_ONLY" && (item.jenis === "Pembayaran" || item.jenis === "Dana Talang")) return false;
+      if (mode === "OUTSTANDING" && Math.round(getSisa(item)) <= 0) return false;
+      if (mode === "BELUM_INV" && item.jenis !== "Belum Invoice") return false;
+      if (q) {
+        const hay = `${item.nama} ${item.proyek} ${item.no_po} ${item.no_inv} ${item.ket}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('countMain').textContent = filtered.length;
+    const badgeType = t => t === 'CUSTOMER' ? 'b-cust' : (t === 'ASURANSI' ? 'b-asur' : 'b-vend');
+
+    document.getElementById('tbodyMain').innerHTML = filtered.slice(0, 500).map(({ item, idx }, i) => {
+      const paid = getTotalBayar(item);
+      const sisa = Math.round(getSisa(item));
+      const isLog = item.jenis === "Pembayaran" || item.jenis === "Dana Talang";
+
+      let statusHtml = `<span class="badge b-lunas">Lunas</span>`;
+      if (isLog) statusHtml = `<span class="badge" style="background:#e2e8f0;color:#475569;">Log ${item.jenis}</span>`;
+      else if (item.jenis === "Belum Invoice") statusHtml = `<span class="badge b-belum">Belum Inv: ${fmtNum(sisa)}</span>`;
+      else if (sisa > 0) statusHtml = `<span class="badge b-sisa">Sisa: ${fmtNum(sisa)}</span>`;
+      else if (sisa < 0) statusHtml = `<span class="badge" style="background:#fef9c3;color:#854d0e;">Lebih: ${fmtNum(Math.abs(sisa))}</span>`;
+
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${item.nama}</strong></td>
+          <td><span class="badge ${badgeType(item.type)}">${item.type}</span></td>
+          <td>${item.proyek || '-'}</td>
+          <td>${item.jenis}</td>
+          <td>${item.no_po || '-'}<br><small style="color:#64748b">${item.tgl_po || ''}</small></td>
+          <td><strong>${item.no_inv || '-'}</strong><br><small style="color:#64748b">${item.tgl_inv || item.tgl_trans || ''}</small></td>
+          <td style="max-width:240px;">${item.ket || '-'}</td>
+          <td class="num">${fmtNum(item.dpp)}</td>
+          <td class="num">${fmtNum(item.ppn)}</td>
+          <td class="num">${fmtNum(item.pph)}</td>
+          <td class="num"><strong>${fmtNum(item.net)}</strong></td>
+          <td class="num">${fmtNum(paid)}</td>
+          <td class="num">${statusHtml}</td>
+          <td class="center" style="white-space:nowrap;">
+            <button class="btn btn-warning btn-sm" onclick="editRow(${idx})">✏ Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteRow(${idx})">🗑</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function setPPN(rate) {
+    const dpp = Number(document.getElementById('fDpp').value) || 0;
+    document.getElementById('fPpn').value = Math.round(dpp * rate);
+    hitungNet();
+  }
+
+  function setPPh(rate) {
+    const dpp = Number(document.getElementById('fDpp').value) || 0;
+    document.getElementById('fPph').value = Math.round(dpp * rate);
+    hitungNet();
+  }
+
+  function hitungNet() {
+    const dpp = Number(document.getElementById('fDpp').value) || 0;
+    const ppn = Number(document.getElementById('fPpn').value) || 0;
+    const pph = Number(document.getElementById('fPph').value) || 0;
+    document.getElementById('fInvBruto').value = dpp + ppn;
+    document.getElementById('fNet').value = dpp + ppn - pph;
+  }
+
+  function editRow(idx) {
+    const item = db[idx];
+    document.getElementById('editIndex').value = idx;
+    document.getElementById('formTitle').textContent = `Edit Data Baris #${idx + 1} (${item.nama})`;
+    document.getElementById('fNama').value = item.nama || '';
+    document.getElementById('fType').value = item.type || 'CUSTOMER';
+    document.getElementById('fProyek').value = item.proyek || '';
+    document.getElementById('fJenis').value = item.jenis || 'Invoice';
+    document.getElementById('fTglPo').value = item.tgl_po || '';
+    document.getElementById('fNoPo').value = item.no_po || '';
+    document.getElementById('fNilaiPo').value = item.nilai_po || 0;
+    document.getElementById('fTglInv').value = item.tgl_inv || '';
+    document.getElementById('fNoInv').value = item.no_inv || '';
+    document.getElementById('fKet').value = item.ket || '';
+    document.getElementById('fDpp').value = item.dpp || 0;
+    document.getElementById('fPpn').value = item.ppn || 0;
+    document.getElementById('fPph').value = item.pph || 0;
+    document.getElementById('fInvBruto').value = item.inv_bruto || ((item.dpp || 0) + (item.ppn || 0));
+    document.getElementById('fNet').value = item.net || 0;
+
+    document.getElementById('fTglB1').value = item.tgl_b1 || '';
+    document.getElementById('fBayar1').value = item.bayar1 || 0;
+    document.getElementById('fTglB2').value = item.tgl_b2 || '';
+    document.getElementById('fBayar2').value = item.bayar2 || 0;
+    document.getElementById('fTglB3').value = item.tgl_b3 || '';
+    document.getElementById('fBayar3').value = item.bayar3 || 0;
+    document.getElementById('fTglB4').value = item.tgl_b4 || '';
+    document.getElementById('fBayar4').value = item.bayar4 || 0;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    document.getElementById('editIndex').value = -1;
+    document.getElementById('formTitle').textContent = "Tambah / Edit Data Kontrol Invoice";
+    ['fNama','fProyek','fTglPo','fNoPo','fTglInv','fNoInv','fKet','fTglB1','fTglB2','fTglB3','fTglB4'].forEach(id => document.getElementById(id).value = '');
+    ['fNilaiPo','fDpp','fPpn','fPph','fInvBruto','fNet','fBayar1','fBayar2','fBayar3','fBayar4'].forEach(id => document.getElementById(id).value = 0);
+  }
+
+  async function simpanTransaksi() {
+    const nama = document.getElementById('fNama').value.trim();
+    if (!nama) { alert("Nama Customer / Vendor wajib diisi!"); return; }
+
+    const record = {
+      nama,
+      type: document.getElementById('fType').value,
+      proyek: document.getElementById('fProyek').value.trim(),
+      jenis: document.getElementById('fJenis').value,
+      tgl_po: document.getElementById('fTglPo').value.trim(),
+      no_po: document.getElementById('fNoPo').value.trim(),
+      nilai_po: Number(document.getElementById('fNilaiPo').value) || 0,
+      tgl_inv: document.getElementById('fTglInv').value.trim(),
+      no_inv: document.getElementById('fNoInv').value.trim(),
+      ket: document.getElementById('fKet').value.trim(),
+      dpp: Number(document.getElementById('fDpp').value) || 0,
+      ppn: Number(document.getElementById('fPpn').value) || 0,
+      pph: Number(document.getElementById('fPph').value) || 0,
+      inv_bruto: Number(document.getElementById('fInvBruto').value) || 0,
+      net: Number(document.getElementById('fNet').value) || 0,
+      tgl_b1: document.getElementById('fTglB1').value.trim(),
+      bayar1: Number(document.getElementById('fBayar1').value) || 0,
+      tgl_b2: document.getElementById('fTglB2').value.trim(),
+      bayar2: Number(document.getElementById('fBayar2').value) || 0,
+      tgl_b3: document.getElementById('fTglB3').value.trim(),
+      bayar3: Number(document.getElementById('fBayar3').value) || 0,
+      tgl_b4: document.getElementById('fTglB4').value.trim(),
+      bayar4: Number(document.getElementById('fBayar4').value) || 0,
+      bayar_log: 0
+    };
+
+    const idx = Number(document.getElementById('editIndex').value);
+    if (idx >= 0) db[idx] = record;
+    else db.push(record);
+
+    resetForm();
+    await saveData();
+  }
+
+  async function deleteRow(idx) {
+    if (confirm(`Hapus baris transaksi "${db[idx].nama} - ${db[idx].no_inv || db[idx].ket}"?`)) {
+      db.splice(idx, 1);
+      await saveData();
+    }
+  }
+
+  function updateFilterDropdowns() {
+    const fType = document.getElementById('fltType').value;
+    const sub = fType ? db.filter(x => x.type === fType) : db;
+    const namas = [...new Set(sub.map(x => x.nama).filter(Boolean))].sort();
+    const proyeks = [...new Set(sub.map(x => x.proyek).filter(Boolean))].sort();
+
+    const selN = document.getElementById('fltNama');
+    const curN = selN.value;
+    selN.innerHTML = `<option value="">-- Semua Nama --</option>` + namas.map(n => `<option value="${n}">${n}</option>`).join('');
+    if (namas.includes(curN)) selN.value = curN;
+
+    const selP = document.getElementById('fltProyek');
+    const curP = selP.value;
+    selP.innerHTML = `<option value="">-- Semua Proyek --</option>` + proyeks.map(p => `<option value="${p}">${p}</option>`).join('');
+    if (proyeks.includes(curP)) selP.value = curP;
+  }
+
+  function renderFilterTable() {
+    const fType = document.getElementById('fltType').value;
+    const fNama = document.getElementById('fltNama').value;
+    const fProyek = document.getElementById('fltProyek').value;
+    const fStatus = document.getElementById('fltStatus').value;
+
+    const rows = db.filter(item => {
+      if (item.jenis === "Pembayaran" || item.jenis === "Dana Talang") return false;
+      if (fType && item.type !== fType) return false;
+      if (fNama && item.nama !== fNama) return false;
+      if (fProyek && item.proyek !== fProyek) return false;
+      const sisa = Math.round(getSisa(item));
+      if (fStatus === "OUTSTANDING" && sisa <= 0) return false;
+      if (fStatus === "LUNAS" && sisa !== 0) return false;
+      if (fStatus === "BELUM_INV" && item.jenis !== "Belum Invoice") return false;
+      return true;
+    });
+
+    let sumTag = 0, sumBay = 0, sumSisa = 0;
+    rows.forEach(r => {
+      sumTag += Number(r.net) || 0;
+      sumBay += getTotalBayar(r);
+      sumSisa += getSisa(r);
+    });
+
+    document.getElementById('fltCount').textContent = rows.length;
+    document.getElementById('fltSumTagihan').textContent = fmtRp(sumTag);
+    document.getElementById('fltSumBayar').textContent = fmtRp(sumBay);
+    document.getElementById('fltSumSisa').textContent = fmtRp(sumSisa);
+
+    document.getElementById('tbodyFilter').innerHTML = rows.map(r => {
+      const bay = getTotalBayar(r);
+      const sisa = Math.round(getSisa(r));
+      return `
+        <tr>
+          <td><strong>${r.nama}</strong></td>
+          <td>${r.type}</td>
+          <td>${r.proyek || '-'}</td>
+          <td>${r.no_po || '-'}</td>
+          <td>${r.tgl_inv || '-'}</td>
+          <td><strong>${r.no_inv || r.jenis}</strong></td>
+          <td>${r.ket || '-'}</td>
+          <td class="num">${fmtNum(r.net)}</td>
+          <td class="num">${fmtNum(bay)}</td>
+          <td class="num" style="font-weight:bold; color:${sisa > 0 ? '#dc2626' : '#16a34a'}">${fmtNum(sisa)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderPrintArea() {
+    const pNama = document.getElementById('prnNama').value;
+    const pProyek = document.getElementById('prnProyek').value;
+    const pStatus = document.getElementById('prnStatus').value;
+
+    document.getElementById('prnTanggal').textContent = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+    document.getElementById('prnSubjudul').textContent = `${pNama || 'Semua Pihak'} | ${pProyek || 'Semua Proyek'}`;
+
+    const rows = db.filter(item => {
+      if (item.jenis === "Pembayaran" || item.jenis === "Dana Talang") return false;
+      if (pNama && item.nama !== pNama) return false;
+      if (pProyek && item.proyek !== pProyek) return false;
+      if (pStatus === "OUTSTANDING" && Math.round(getSisa(item)) <= 0) return false;
+      return true;
+    });
+
+    let tTag = 0, tBay = 0, tSisa = 0;
+    document.getElementById('tbodyPrint').innerHTML = rows.map((r, i) => {
+      const net = Number(r.net) || 0;
+      const bay = getTotalBayar(r);
+      const sisa = net - bay;
+      tTag += net; tBay += bay; tSisa += sisa;
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.nama}</td>
+          <td>${r.proyek || '-'}</td>
+          <td>${r.no_po || '-'}</td>
+          <td>${r.no_inv || r.jenis}<br><small>${r.tgl_inv || ''}</small></td>
+          <td>${r.ket || '-'}</td>
+          <td class="num">${fmtNum(net)}</td>
+          <td class="num">${fmtNum(bay)}</td>
+          <td class="num"><strong>${fmtNum(sisa)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('prnTotTagihan').textContent = fmtRp(tTag);
+    document.getElementById('prnTotBayar').textContent = fmtRp(tBay);
+    document.getElementById('prnTotSisa').textContent = fmtRp(tSisa);
+  }
+
+  async function exportCSV() {
+    const header = [
+      "Nama","TYPE","KODE PROYEK","Tgl PO/KONTRAK","PO / KONTRAK","Nilai PO","Jenis",
+      "Tgl Invoice","No Invoice","Keterangan","INVOICE Bruto","DPP","PPN","PPH","Net Tagihan",
+      "Tgl Bayar 1","Pembayaran 1","Tgl Bayar 2","Pembayaran 2","Tgl Bayar 3","Pembayaran 3","Tgl Bayar 4","Pembayaran 4",
+      "Total Dibayar","Sisa / Kekurangan"
+    ];
+    const lines = [header.join(";")];
+    db.forEach(r => {
+      const bay = getTotalBayar(r);
+      const sisa = Math.round(getSisa(r));
+      const row = [
+        r.nama, r.type, r.proyek, r.tgl_po, r.no_po, r.nilai_po, r.jenis,
+        r.tgl_inv, r.no_inv, `"${(r.ket || '').replace(/"/g, '""')}"`,
+        r.inv_bruto, r.dpp, r.ppn, r.pph, r.net,
+        r.tgl_b1, r.bayar1, r.tgl_b2, r.bayar2, r.tgl_b3, r.bayar3, r.tgl_b4, r.bayar4,
+        bay, sisa
+      ];
+      lines.push(row.join(";"));
+    });
+
+    const csvText = lines.join("\r\n");
+    try {
+      const res = await fetch('/api/export', { method: 'POST', body: csvText });
+      const data = await res.json();
+      alert(`File berhasil di-export ke folder aplikasi:\n${data.file}`);
+    } catch (e) {
+      const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Export_Kontrol_Invoice_LPU.csv";
+      a.click();
+    }
+  }
+
+  window.onload = loadData;
+</script>
+</body>
+</html>
